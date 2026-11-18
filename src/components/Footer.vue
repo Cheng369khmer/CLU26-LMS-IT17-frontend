@@ -1,13 +1,14 @@
 <script setup>
 // Placeholder values copied from the design — replace with real details.
-const hours = '[ម៉ោងបើក–បិទ]'
-const address = '[អាសយដ្ឋាន]'
-const phone = '[លេខទូរស័ព្ទ]'
-const email = '[អ៊ីមែល]'
+const hours = '8:00 AM - 5:00 PM, ច័ន្ទ - សុក្រ'
+const holidayHours = '8:00 AM - 12:00 PM, សៅរ៍ - អាទិត្យ'
+const address = 'អាគារ#១០ ផ្លូវ ១៤៦ សង្កាត់វាលវង់ ខណ្ឌ៧មករា រាជធានីភ្នំពេញ'
+const phone = '012 535 080'
+const email = 'Librarymanagementsystem@clu.edu.kh'
 
 const quickLinks = [
   { label: 'កាតាឡុកសៀវភៅ', to: '/books' },
-  { label: 'ព្រឹត្តិការណ៍', to: '/about' },
+  { label: 'អំពីយើង', to: '/about' },
   { label: 'ច្បាប់ និងសេវាកម្ម', to: '/contact' },
 ]
 </script>
@@ -17,7 +18,7 @@ const quickLinks = [
     <div class="footer__inner">
       <!-- About -->
       <div class="footer__col">
-        <p class="footer__brand">បណ្ណាល័យ</p>
+        <p class="footer__brand">បណ្ណាល័យ ចេនឡា</p>
         <p class="footer__text">ស្វែងរក ខ្ចី និងអានសៀវភៅបានគ្រប់ពេល។</p>
       </div>
 
@@ -31,6 +32,7 @@ const quickLinks = [
       <div class="footer__col">
         <h3 class="footer__heading">ម៉ោងបើក</h3>
         <p class="footer__text">{{ hours }}</p>
+        <p class="footer__text footer__gap">{{ holidayHours }}</p>
         <p class="footer__text footer__gap">{{ address }}</p>
       </div>
 

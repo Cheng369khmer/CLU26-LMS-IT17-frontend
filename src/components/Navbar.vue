@@ -1,11 +1,14 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
+import UserMenu from './UserMenu.vue'
+import { useAuth } from '../stores/auth'
 import cluLogo from '../assets/clu-logo.png'
 
 const emit = defineEmits(['language-change'])
 
 const route = useRoute()
+const { isLoggedIn } = useAuth()
 const menuOpen = ref(false)
 const openDropdown = ref(null) // key of the dropdown that is open (click / tap)
 const language = ref('km')
@@ -28,6 +31,7 @@ const links = [
     ],
   },
   { key: 'categories', label: 'Categories', to: { path: '/', hash: '#categories' } },
+  { key: 'service', label: 'Service', to: '/service' },
   { key: 'about', label: 'About', to: '/about' },
   { key: 'contact', label: 'Contact Us', to: '/contact' },
 ]
@@ -123,13 +127,19 @@ onBeforeUnmount(() => {
 
       <!-- Language + auth buttons -->
       <div class="actions">
-        <div class="lang" role="group" aria-label="Language">
+        <!-- Logged in: flag, bell, avatar menu -->
+        <UserMenu v-if="isLoggedIn" :language="language" @toggle-language="setLanguage(language === 'km' ? 'en' : 'km')" />
+
+        <!-- Logged out: language + login / register buttons -->
+        <template v-else>
+          <div class="lang" role="group" aria-label="Language">
           <button type="button" :class="{ 'is-on': language === 'km' }" @click="setLanguage('km')">ខ្មែរ</button>
           <span aria-hidden="true">|</span>
           <button type="button" :class="{ 'is-on': language === 'en' }" @click="setLanguage('en')">EN</button>
         </div>
         <router-link to="/login" class="btn btn--secondary actions__login">ចូលប្រព័ន្ធ</router-link>
         <router-link to="/register" class="btn btn--primary">ចុះឈ្មោះសមាជិក</router-link>
+        </template>
         <button
           type="button"
           class="menu-toggle"

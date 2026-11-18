@@ -137,3 +137,342 @@ src/
 - តំណរហ័សក្នុង Footer: «ព្រឹត្តិការណ៍» → `/about`, «ច្បាប់ និងសេវាកម្ម» → `/contact` (បណ្ដោះអាសន្ន)
 - ពេល deploy production ត្រូវកំណត់ server ឱ្យ redirect គ្រប់ path ទៅ `index.html` បើមិនដូច្នោះទេ refresh ទំព័រដូច `/about` នឹងចេញ 404
 - ប៊ូតុងភាសា ខ្មែរ | EN ទើបបញ្ជូន event `language-change` ប៉ុណ្ណោះ មិនទាន់មាន i18n ពិតទេ
+
+
+
+# CHANGELOG: Frontend (CLU26-LMS-IT17-frontend)
+
+Stack: Vue 3 + Vite + vue-router
+Repo: https://github.com/Cheng369khmer/CLU26-LMS-IT17-frontend
+Figma: https://www.figma.com/design/Cj31XVZoeOzR8lH8seb6Pe/CLU-Library-Management-System
+
+---
+
+## 2026-11-18: Login / Register / User menu (ភ្ជាប់ Laravel API)
+
+### អ្វីដែលបានធ្វើ
+
+| # | សំណើ | ដំណោះស្រាយ |
+|---|---|---|
+| 1 | ទំព័រ Login តាម Figma | `LoginPage.vue`: state Default / Error ("Please Check Again") / Success ("Successfully logged in. Redirecting to Home…") |
+| 2 | ទំព័រ Register តាម Figma | `RegisterPage.vue`: validation, password strength bar, អេក្រង់ "Account created" |
+| 3 | ក្រោយ Login Navbar លាក់ ចូលប្រព័ន្ធ / ចុះឈ្មោះសមាជិក | បង្ហាញ ទង់ + កណ្ដឹង + avatar |
+| 4 | Panel ពេលចុច avatar | `UserMenu.vue`: ឈ្មោះ, email, ប៊ូតុងគណនី, បញ្ជីមុខងារ, ចាកចេញពីប្រព័ន្ធ |
+| 5 | ការពារទំព័រ | Route guard: ទំព័រ private ត្រូវ login, អ្នក login រួចមិនចូល `/login` `/register` |
+| 6 | ភ្ជាប់ backend ពិត | `src/services/api.js` ហៅ Laravel API (`VITE_USE_MOCK=false`) |
+
+### ឯកសារ
+
+| ឯកសារ | ស្ថានភាព | តួនាទី |
+|---|---|---|
+| `src/services/api.js` | ថ្មី | ហៅ API (Laravel) ឬ mock mode |
+| `src/stores/auth.js` | ថ្មី | state login: user, token, `login()`, `logout()` (រក្សាក្នុង sessionStorage ឬ localStorage បើ Remember me) |
+| `src/components/AuthLayout.vue` | ថ្មី | Banner ខាងឆ្វេង + ផ្នែកខាងស្ដាំ ប្រើទាំង Login និង Register |
+| `src/components/AuthField.vue` | ថ្មី | Input មាន state error / success និងប៊ូតុងភ្នែក |
+| `src/components/UserMenu.vue` | ថ្មី | ទង់, កណ្ដឹង, avatar និង panel |
+| `src/views/PlaceholderPage.vue` | ថ្មី | ទំព័រទទេសម្រាប់ Dashboard ។ល។ |
+| `src/views/LoginPage.vue`, `RegisterPage.vue` | កែ | ជំនួស placeholder ចាស់ |
+| `src/components/Navbar.vue` | កែ | ប្ដូរតាមស្ថានភាព login |
+| `src/router/index.js` | កែ | route ថ្មី + guard |
+| `src/App.vue` | កែ | លាក់ Navbar/Footer លើ Login/Register (`meta.hideChrome`) |
+| `index.html` | កែ | បន្ថែម font Plus Jakarta Sans |
+| `.env.example` | ថ្មី | `VITE_API_URL`, `VITE_USE_MOCK` |
+
+### Routes ថ្មី
+
+| URL | ទំព័រ | ត្រូវ login |
+|---|---|---|
+| `/login`, `/register` | LoginPage, RegisterPage (គ្មាន Navbar/Footer) | ទេ (guest only) |
+| `/dashboard`, `/reservations`, `/my-reports`, `/my-books`, `/account` | PlaceholderPage | បាទ/ចាស |
+
+### ការកំណត់ (`.env` ក្នុង root frontend)
+
+```
+VITE_API_URL=http://localhost:8000/api
+VITE_USE_MOCK=false
+```
+- `VITE_USE_MOCK=true`: login/register ក្លែងក្នុង browser (សាកល្បង UI ដោយគ្មាន backend)
+- `VITE_USE_MOCK=false`: ហៅ Laravel API ពិត
+- ក្រោយកែ `.env` ត្រូវ `Ctrl+C` ហើយ `npm run dev` ម្ដងទៀត
+
+### ការសម្រេចចិត្តរចនា
+- Figma Register មិនមាន **Email** តែ Login ប្រើ Email ដូច្នេះបានបន្ថែមប្រអប់ Email ក្នុង Register
+- Menu avatar: ជំនួស "បន្ថែមមិត្ត" ដោយ "សៀវភៅដែលបានខ្ចី" (កែបានក្នុង `UserMenu.vue` អារេ `items`)
+- Avatar បង្ហាញអក្សរកាត់ឈ្មោះ បើ backend មិនផ្ញើ `avatar`
+- ទង់ក្នុង Navbar ចុចដើម្បីប្ដូរភាសា ខ្មែរ / EN (បញ្ជូនតែ event `language-change` មិនទាន់មាន i18n)
+
+### ការសាកល្បងដែលបានធ្វើរួច
+
+| ការសាកល្បង | លទ្ធផល |
+|---|---|
+| `vite build` | Build ជោគជ័យ |
+| Logic login / register / logout (mock mode) | 9 test ជាប់ទាំងអស់ |
+| ទំព័រ `/login` ក្នុង browser | បង្ហាញត្រូវតាម Figma |
+
+### ត្រូវសាកល្បងបន្ត (ជាមួយ backend ពិត)
+- [ ] Login `admin@clu.edu.kh` / `admin12345` ឃើញ avatar ក្នុង Navbar
+- [ ] Logout ត្រឡប់មកប៊ូតុង ចូលប្រព័ន្ធ / ចុះឈ្មោះសមាជិក
+- [ ] Register គណនីថ្មី ហើយ `student_id` និង `phone` ត្រូវរក្សាក្នុង database
+- [ ] Login ពាក្យសម្ងាត់ខុស ឃើញ "Please Check Again"
+
+### មិនទាន់ធ្វើ (TODO)
+- [ ] Forgot password (ប៊ូតុងមានតែមិនទាន់មានមុខងារ)
+- [ ] ទំព័រ Dashboard, ការកក់, របាយការណ៍, សៀវភៅដែលបានខ្ចី, គណនី
+- [ ] ទំព័រ Books (Physical / Digital) ទាញទិន្នន័យពី API
+- [ ] ប្រព័ន្ធ i18n ពិត (ខ្មែរ / EN)
+- [ ] ទាញ user ម្ដងទៀតពី `/api/me` ពេល refresh (ឥឡូវប្រើទិន្នន័យក្នុង storage)
+- [ ] ដោះស្រាយ token ផុតកំណត់ (401) ឱ្យ logout ស្វ័យប្រវត្តិ
+
+---
+
+## 2026-11-17: Layout, Router, Navbar
+
+| # | បញ្ហា / សំណើ | ដំណោះស្រាយ |
+|---|---|---|
+| 1 | ទំព័រទទេ `Failed to resolve import ./components/HelloWorld.vue` | កែ `App.vue` ឱ្យប្រើ `Navbar` និង `Footer` |
+| 2 | Error រក `seal-inner.svg` មិនឃើញ | លុបចេញពី `Navbar.vue` (ប្រើតែ `clu-logo.png`) |
+| 3 | ទំព័រមិនពេញអេក្រង់ ពណ៌ខ្មៅ | ជំនួស `style.css` លំនាំដើមរបស់ Vite |
+| 4 | Navbar ចុចតំណមិនបាន | បន្ថែម `vue-router`, ប្ដូរ `<a href>` ទៅ `<router-link>` |
+| 5 | Categories ជាន់ប៊ូតុង | កែ padding, gap, breakpoint 1280px |
+| 6 | Menu នៅកណ្ដាល | `.navbar__inner` ជា grid 3 ផ្នែក |
+| 7 | Navbar ជាប់ខាងលើ | `position: sticky; top: 0` |
+| 8 | លាក់ scrollbar | `scrollbar-width: none` និង `::-webkit-scrollbar { display: none }` |
+| 9 | Dropdown ក្រោម Books | Books ▾ មាន Physical Books និង Digital Books |
+
+### Routes (មុន Login)
+
+| URL | ទំព័រ |
+|---|---|
+| `/` | HomePage (មានផ្នែក `#categories`) |
+| `/books` | redirect → `/physical-books` |
+| `/physical-books`, `/digital-books` | PhysicalBooksPage, DigitalBooksPage |
+| `/about`, `/contact` | AboutPage, ContactPage |
+| ផ្សេងៗ | NotFoundPage (404) |
+
+### GitHub
+- បង្កើត repo ដាច់ពី backend: `CLU26-LMS-IT17-frontend`
+- `node_modules/` ត្រូវបាន `.gitignore` បាំង
+- Push: `git add .` → `git commit -m "..."` → `git push`
+
+---
+
+## រចនាសម្ព័ន្ធ folder បច្ចុប្បន្ន
+
+```
+src/
+├── main.js
+├── App.vue
+├── style.css
+├── assets/            (clu-logo.png, icons/)
+├── router/index.js
+├── services/api.js
+├── stores/auth.js
+├── components/        (Navbar, Footer, UserMenu, AuthLayout, AuthField)
+└── views/             (Home, PhysicalBooks, DigitalBooks, About, Contact,
+                        Login, Register, Placeholder, NotFound)
+```
+
+# CLU26-LMS-IT17 — Frontend (Vue 3 + Vite)
+
+ផ្នែកមុខនៃប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យ សាកលវិទ្យាល័យចេនឡា។ ទំនាក់ទំនងជាមួយ Laravel API តាម `src/services/api.js`។
+
+- **Dev URL:** `http://localhost:5173`
+- **API URL:** `http://localhost:8000/api` (កំណត់ក្នុង `.env`)
+
+| | |
+|---|---|
+| **អ្នកធ្វើ (Author)** | MR. SOKHOM THANGCHENG |
+| **កាលបរិច្ឆេទធ្វើការ (Work Date)** | 18/Nov/26 |
+
+---
+
+## 1. បានកែអ្វីខ្លះ (Change Log)
+
+| កាលបរិច្ឆេទ | ការផ្លាស់ប្តូរ |
+|---|---|
+| 2026-11-18 | បន្ថែមទំព័រ **Login** និង **Register** ជាមួយ `AuthLayout` និង `AuthField` |
+| 2026-11-18 | បន្ថែម `UserMenu` (Dropdown រូបប្រូហ្វាល់) ក្នុង Navbar |
+| 2026-11-18 | បន្ថែម `services/api.js` (Mock Mode + Real API Mode) និង `stores/auth` |
+| 2026-11-18 | បន្ថែមទំព័រ **Service** (តាម Figma "Service Page – Desktop 1440") និងម៉ឺនុយ Service ក្នុង Navbar |
+| 2026-11-18 | **🐞 ដោះស្រាយបញ្ហា "Register/Login ជោគជ័យ តែ Database ទទេ"** — មូលហេតុ៖ ប្រើ Mock Mode ដោយមិនដឹងខ្លួន (មើលផ្នែក 2) |
+| 2026-11-18 | បង្កើត `.env` ពិត (ពីមុនមានតែ `.env.example` ដែល Vite មិនអាន) |
+| 2026-11-18 | ប្តូរលំនាំដើម `.env.example` ទៅ `VITE_USE_MOCK=false` |
+
+## 2. ធ្វើពីកន្លែងណាទៅកន្លែងណា (Before → After)
+
+| ប្រធានបទ | Before (មុន) | After (ក្រោយ) |
+|---|---|---|
+| ឯកសារ `.env` | មិនមាន (មានតែ `.env.example`) | មាន `.env` ពិត |
+| `VITE_USE_MOCK` ក្នុង `.env.example` | `true` | `false` |
+| លក្ខខណ្ឌក្នុង `api.js` | `USE_MOCK = VITE_USE_MOCK !== 'false'` → **Mock បើកជាលំនាំដើម** | `USE_MOCK = String(VITE_USE_MOCK).trim().toLowerCase() === 'true'` → **Mock បើកតែពេលសរសេរ `true`** |
+| កន្លែងរក្សាទុក User | `localStorage` (`clu_mock_users`) | MySQL តាម Laravel (`users` + `students`) |
+| Token | ក្លែង `mock-1789...` | Sanctum ពិត (`1\|abc...`) ក្នុង `personal_access_tokens` |
+| លទ្ធផល | UI ជោគជ័យ តែ Database ទទេ | `users` មាន role_id=3, `last_login_at` ត្រូវបានកត់ |
+
+**មូលហេតុដើម:** Vite អានតែ `.env` (មិនមែន `.env.example`) ហើយកូដចាស់ដាក់ Mock ជា Default ដូច្នេះ Register/Login រត់ក្នុង Browser ប៉ុណ្ណោះ មិនបានហៅ Laravel។
+
+## 3. ឯកសារដែលកែ
+
+| ឯកសារ | អ្វីដែលកែ |
+|---|---|
+| `src/services/api.js` | លក្ខខណ្ឌ `USE_MOCK` (បើកតែពេល `=== 'true'`) និងកែ comment |
+| `.env.example` | `VITE_USE_MOCK=false` |
+| `src/components/Navbar.vue` | ភ្ជាប់ `UserMenu` / ប៊ូតុង Login · បន្ថែមម៉ឺនុយ `Service` (`/service`) រវាង Categories និង About |
+| `src/router/index.js` | បន្ថែម Route `/service` (`name: 'service'`) |
+| `src/components/Footer.vue` | កែមាតិកា Footer |
+| `src/App.vue` | ⚠️ មិនទាន់ដឹងខ្លឹមសារកែ (ស្ថានភាព `M`) |
+| `index.html`, `README.md` | ធ្វើបច្ចុប្បន្នភាព |
+
+## 4. ឯកសារថ្មី
+
+| ឯកសារ | តួនាទី |
+|---|---|
+| `.env` | `VITE_API_URL=http://localhost:8000/api`, `VITE_USE_MOCK=false` (**កុំ Commit**) |
+| `src/services/api.js` | `login()`, `register()`, `logout()`, `ApiError`, Mock Mode |
+| `src/stores/auth.js` | `useAuth()`៖ state រួម (`user`, `isLoggedIn`, `isAdmin`, `initials`, `login`, `logout`, `register`) រក្សា `clu_user` និង `clu_token` ក្នុង `localStorage` (ពេលធីក Remember me) ឬ `sessionStorage` |
+| `src/router/index.js` | Routes + Route Guard (`requiresAuth`, `guestOnly`) + ប្តូរ `document.title` |
+| `src/components/AuthLayout.vue` | Layout ទំព័រ Login/Register |
+| `src/components/AuthField.vue` | Input Field មាន Validation |
+| `src/components/UserMenu.vue` | Dropdown ប្រូហ្វាល់ (ផ្ទាំងគ្រប់គ្រង, ការកក់, របាយការណ៍, សៀវភៅដែលបានខ្ចី, ចាកចេញ) |
+| `src/views/LoginPage.vue`, `src/views/RegisterPage.vue` | ទំព័រ Login និង Register |
+| `src/views/HomePage.vue`, `PhysicalBooksPage.vue`, `DigitalBooksPage.vue`, `AboutPage.vue`, `ContactPage.vue` | ទំព័រសាធារណៈ |
+| `src/views/PlaceholderPage.vue` | ទំព័របណ្ដោះអាសន្នសម្រាប់ទំព័រដែលត្រូវ Login (ប្រើជាមួយ 5 routes) |
+| `src/views/NotFoundPage.vue` | ទំព័រ 404 |
+| `src/views/ServicePage.vue` | ទំព័រសេវាកម្ម៖ Hero + Breadcrumb, 6 Service Cards, How to borrow (4 ជំហាន), Opening hours, FAQ (Accordion), Help banner (ទិន្នន័យទាំងអស់នៅផ្នែកលើនៃ `<script setup>` ងាយកែ) |
+| `README_SETUP.md` | ណែនាំដំឡើង |
+
+## 5. ឯកសារដែលលែងប្រើ
+
+| ធាតុ | ស្ថានភាព |
+|---|---|
+| Mock Mode (`VITE_USE_MOCK=true`, `clu_mock_users`, `DEMO_USERS`) | **សម្រាប់សាកល្បង UI ប៉ុណ្ណោះ** មិនប្រើជាមួយ Account ពិត |
+| Demo accounts `student@gmail.com` / `admin@clu.edu.kh` (password ក្នុង Mock) | មិនដំណើរការពេលបិទ Mock (Admin ពិតប្រើ Password ក្នុង Database) |
+| `.env.example` ជា "ឯកសារកំណត់" | គ្រាន់តែជាគំរូ ត្រូវចម្លងជា `.env` |
+
+## 6. Routes (តំណ → ទំព័រ)
+
+ប្រភព: `src/router/index.js`
+
+**ទំព័រសាធារណៈ**
+
+| Path | Name | View | Title |
+|---|---|---|---|
+| `/` | `home` | `HomePage.vue` | Home |
+| `/books` | — | Redirect → `/physical-books` | — |
+| `/physical-books` | `physical` | `PhysicalBooksPage.vue` | Physical Books |
+| `/digital-books` | `digital` | `DigitalBooksPage.vue` | Digital Books |
+| `/service` | `service` | `ServicePage.vue` | Service |
+| `/about` | `about` | `AboutPage.vue` | About |
+| `/contact` | `contact` | `ContactPage.vue` | Contact Us |
+| `/#categories` | — | Anchor ក្នុង Home (`scrollBehavior` រំកិលរលូន) | — |
+
+**ទំព័រភ្ញៀវ (`guestOnly`: បើ Login រួច → ត្រឡប់ទៅ `home`)**
+
+| Path | Name | View | ចំណាំ |
+|---|---|---|---|
+| `/login` | `login` | `LoginPage.vue` | `hideChrome` (លាក់ Navbar/Footer); ជោគជ័យ → `route.query.redirect` ឬ `/` |
+| `/register` | `register` | `RegisterPage.vue` | `hideChrome`; ជោគជ័យ → ប៊ូតុង "Go to sign in" |
+
+**ទំព័រដែលត្រូវ Login (`requiresAuth`: បើមិនទាន់ Login → `/login?redirect=...`)** — ឥឡូវជា Placeholder (`PlaceholderPage.vue`)
+
+| Path | Name | Title (UserMenu) |
+|---|---|---|
+| `/dashboard` | `dashboard` | ផ្ទាំងគ្រប់គ្រង |
+| `/reservations` | `reservations` | ការកក់ |
+| `/my-reports` | `my-reports` | របាយការណ៍ខ្ញុំ |
+| `/my-books` | `my-books` | សៀវភៅដែលបានខ្ចី |
+| `/account` | `account` | គណនីរបស់ខ្ញុំ |
+
+**ផ្សេងៗ:** `/:pathMatch(.*)*` → `NotFoundPage.vue` (404)
+
+**Route Guard:** `router.beforeEach` ពិនិត្យ `requiresAuth` និង `guestOnly` តាម `useAuth().isLoggedIn`។ **មិនទាន់មានការបែងចែកតាម Role** (Admin/Librarian/Student ចូលទំព័រដូចគ្នា)។ `router.afterEach` កំណត់ title ជា `"<Title> | Chenla University Library"`។
+
+**API ដែល Frontend ហៅ (Mock Mode បិទ):**
+
+| Function | Request |
+|---|---|
+| `login({email, password})` | `POST /api/login` → `{ token, user }` |
+| `register(payload)` | `POST /api/register` |
+| `logout(token)` | `POST /api/logout` (Bearer) |
+
+## 7. រចនាសម្ព័ន្ធ Folder
+
+```
+CLU26-LMS-IT17-frontend/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── components/
+│   │   ├── AuthField.vue        ← ថ្មី
+│   │   ├── AuthLayout.vue       ← ថ្មី
+│   │   ├── Footer.vue           ← កែ
+│   │   ├── Navbar.vue           ← កែ
+│   │   └── UserMenu.vue         ← ថ្មី
+│   ├── router/
+│   │   └── index.js             ← Routes + Guards
+│   ├── services/
+│   │   └── api.js               ← ថ្មី/កែ (USE_MOCK)
+│   ├── stores/
+│   │   └── auth.js              ← ថ្មី
+│   ├── views/
+│   │   ├── HomePage.vue
+│   │   ├── PhysicalBooksPage.vue
+│   │   ├── DigitalBooksPage.vue
+│   │   ├── ServicePage.vue      ← ថ្មី
+│   │   ├── AboutPage.vue
+│   │   ├── ContactPage.vue
+│   │   ├── LoginPage.vue        ← ថ្មី
+│   │   ├── RegisterPage.vue     ← ថ្មី
+│   │   ├── PlaceholderPage.vue  ← ថ្មី
+│   │   └── NotFoundPage.vue
+│   ├── App.vue
+│   ├── main.js
+│   └── style.css
+├── .env                         ← ថ្មី (កុំ Commit)
+├── .env.example                 ← កែ
+├── index.html
+├── package.json
+├── vite.config.js
+├── README.md
+└── README_SETUP.md
+```
+
+## 8. របៀបដំណើរការ (Setup)
+
+```powershell
+cd CLU26-LMS-IT17-frontend
+npm install
+Copy-Item .env.example .env     # ត្រូវតែធ្វើ! Vite មិនអាន .env.example
+npm run dev                     # http://localhost:5173
+```
+
+`.env`:
+
+```dotenv
+VITE_API_URL=http://localhost:8000/api
+VITE_USE_MOCK=false
+```
+
+ត្រូវដំណើរការ Backend ក្នុងពេលតែមួយ: `php artisan serve` (port 8000)។
+
+## 9. របៀបបញ្ជាក់ថាភ្ជាប់ Database ពិត
+
+1. F12 → **Network** → Register → ត្រូវឃើញ `POST localhost:8000/api/register` (Status **201**)
+2. phpMyAdmin → `users`: ត្រូវមាន Account ថ្មី `role_id = 3`
+3. `students` មានជួរ `user_id` ត្រូវគ្នា · `personal_access_tokens` មាន Token ក្រោយ Login
+4. Token ពិតមិនចាប់ផ្តើមដោយ `mock-`
+
+## 10. ចំណាំ
+
+- **ក្រោយកែ `.env` ត្រូវ Restart `npm run dev` ជានិច្ច** (Vite អានតែពេលចាប់ផ្តើម)។
+- បន្ទាប់ពីបិទ Mock ត្រូវលុប Local Storage ក្នុង Chrome (F12 → Application → Local Storage → Clear) ដើម្បីកុំឱ្យ Token ក្លែងចាស់នៅសល់។
+- Backend ត្រឡប់ `role` ជា `student | librarian | admin` តែ comment ក្នុង `api.js` និយាយ `library`។ ឥឡូវ Router មិនពិនិត្យ Role ទេ ហើយ `auth.js` ពិនិត្យតែ `isAdmin` (`role === 'admin'`) ដូច្នេះមិនទាន់មានបញ្ហា។ ពេលបន្ថែម Route Guard តាម Role ត្រូវប្រើ `librarian` ឱ្យត្រូវនឹង Backend។
+- Token/User រក្សាក្នុង `localStorage` (Remember me) ឬ `sessionStorage` (គ្មាន Remember me) ក្រោមឈ្មោះ `clu_token` និង `clu_user` ដូច្នេះពេលសម្អាត Mock ត្រូវលុបទាំង Local Storage និង Session Storage។
+- បើឃើញ "Cannot reach the server" → Backend មិនរត់ ឬ **CORS** មិនអនុញ្ញាត `http://localhost:5173`។
+- **ទំព័រ Service**៖ អត្ថបទ/ម៉ោងបើក/FAQ ក្នុង `ServicePage.vue` ធ្វើតាមរូបភាព Figma (គុណភាពទាបអានមិនច្បាស់ទាំងស្រុង) ហើយចម្លើយ FAQ ត្រូវនឹងតម្លៃលំនាំដើមក្នុងតារាង `settings` (14 ថ្ងៃ, បន្តកាលកំណត់ 2 ដង × 7 ថ្ងៃ, ពិន័យ 2,000 KHR/ថ្ងៃ)។ ត្រូវផ្ទៀងផ្ទាត់ម៉ោងបើក និងអត្ថបទជាមួយ Figma មុនដាក់ប្រើ។ ប៊ូតុង "Learn more" ភ្ជាប់ទៅ `/physical-books`, `/digital-books`, `/reservations`, `/contact` ជាបណ្ដោះអាសន្ន។
+- កុំ Commit `.env` (ត្រូវមានក្នុង `.gitignore`)។
+- ⚠️ ខ្លឹមសារកែក្នុង `App.vue`, `Navbar.vue`, `Footer.vue` ត្រូវបានកត់តាមស្ថានភាព `M` ក្នុង VS Code ប៉ុណ្ណោះ សូមបំពេញព័ត៌មានលម្អិតបើចាំបាច់។
+
+---
+
+_ធ្វើដោយ **MR. SOKHOM THANGCHENG** · 18/Nov/26_

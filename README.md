@@ -476,3 +476,26 @@ VITE_USE_MOCK=false
 ---
 
 _ធ្វើដោយ **MR. SOKHOM THANGCHENG** · 18/Nov/26_
+
+
+## 11. Git Push to Branch (19.11.2026)
+
+```powershell
+git checkout main
+git pull origin main
+
+# បង្កើត develop
+git checkout -b develop
+git push -u origin develop
+
+# បង្កើត Branch សម្រាប់ Portal ទាំង ៣
+git checkout -b feature/student-portal
+git push -u origin feature/student-portal
+
+git checkout develop
+git checkout -b feature/librarian-portal
+git push -u origin feature/librarian-portal
+
+git checkout develop
+git checkout -b feature/admin-portal
+git push -u origin feature/admin-portal

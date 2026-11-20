@@ -4,6 +4,7 @@ import { useAuth } from '../stores/auth'
 const routes = [
   { path: "/", name: "home", component: () => import("../views/HomePage.vue"), meta: { title: "Home" } },
   { path: "/books", redirect: "/physical-books" },
+  { path: "/categories", name: "categories", component: () => import("../views/CategoriesPage.vue"), meta: { title: "Categories" } },
   { path: "/physical-books", name: "physical", component: () => import("../views/PhysicalBooksPage.vue"), meta: { title: "Physical Books" } },
   { path: "/digital-books", name: "digital", component: () => import("../views/DigitalBooksPage.vue"), meta: { title: "Digital Books" } },
   { path: "/service", name: "service", component: () => import("../views/ServicePage.vue"), meta: { title: "Service" } },

@@ -305,3 +305,174 @@ git push origin develop
 ---
 
 _ធ្វើដោយ **MR. SOKHOM THANGCHENG** · 20/Nov/26_
+
+
+# 📚 Books Catalog (Digital & Physical)
+
+ម៉ូឌុលបង្ហាញសៀវភៅរបស់បណ្ណាល័យ មាន ២ ទំព័រ៖ **Digital Books** និង **Physical Books**។
+ពេលនេះ Backend (API) មិនទាន់រួចរាល់ ដូច្នេះទំព័របង្ហាញសារ **"ប្រព័ន្ធបណ្ណាល័យកំពុងធ្វើបច្ចុប្បន្នភាព"** ជំនួសសៀវភៅ។
+
+> ធ្វើដោយ **MR. SOKHOM THANGCHENG** · 20/Nov/2026
+
+---
+
+## 📑 មាតិកា
+
+1. [រចនាសម្ព័ន្ធ Folder](#1-រចនាសម្ព័ន្ធ-folder)
+2. [ទំព័រដំណើរការយ៉ាងណា](#2-ទំព័រដំណើរការយ៉ាងណា)
+3. [ប៊ូតុងនីមួយៗធ្វើអ្វី](#3-ប៊ូតុងនីមួយៗធ្វើអ្វី)
+4. [Digital ខុស Physical ត្រង់ណា](#4-digital-ខុស-physical-ត្រង់ណា)
+5. [កែកន្លែងណាខ្លះ · កែពីណាទៅណា · ហេតុអ្វី](#5-កែកន្លែងណាខ្លះ--កែពីណាទៅណា--ហេតុអ្វី)
+6. [ពេល Backend រួចរាល់](#6-ពេល-backend-រួចរាល់)
+7. [ដោះស្រាយ Error ញឹកញាប់](#7-ដោះស្រាយ-error-ញឹកញាប់)
+8. [បញ្ជីការងារបន្ទាប់ (TODO)](#8-បញ្ជីការងារបន្ទាប់-todo)
+
+---
+
+## 1. រចនាសម្ព័ន្ធ Folder
+
+```
+src/
+├── composables/
+│   └── useBooksCatalog.js        ← logic ចម្បង + load() (ទីតាំងតែមួយដែលនឹងហៅ API)
+├── components/
+│   └── books/
+│       ├── BooksCatalog.vue      ← បង្ហាញតាម status (loading / updating / empty / ready)
+│       ├── BooksFilterPanel.vue  ← Sidebar តម្រង (ទ្រង់ទ្រាយ, ប្រភេទ, ភាសា, ឆ្នាំ)
+│       └── BookCard.vue          ← (មិនទាន់បង្កើត) កាតបង្ហាញសៀវភៅមួយក្បាល
+└── views/
+    ├── DigitalBooksPage.vue      ← ទំព័រសៀវភៅឌីជីថល
+    └── PhysicalBooksPage.vue     ← ទំព័រសៀវភៅរូបវន្ត
+
+BOOKS_DEV_GUIDE.md                ← ឧទាហរណ៍កូដតភ្ជាប់ API (មើល §4)
+```
+
+### ឯកសារទាំង ៥ ដែលត្រូវមាន
+
+| ឯកសារ | ទីតាំង |
+|---|---|
+| `useBooksCatalog.js` | `src/composables/` |
+| `BooksCatalog.vue` | `src/components/books/` |
+| `BooksFilterPanel.vue` | `src/components/books/` |
+| `DigitalBooksPage.vue` | `src/views/` |
+| `PhysicalBooksPage.vue` | `src/views/` |
+
+`useBooksCatalog.js` ត្រូវ export ៣ យ៉ាង៖ `BOOKS_STATUS`, `BOOKS_PAGE_SIZE`, `useBooksCatalog`។
+
+---
+
+## 2. ទំព័រដំណើរការយ៉ាងណា
+
+ទំព័រមាន ៣ ផ្នែក៖
+
+- **របារក្រហមខាងលើ** — ប្រអប់ស្វែងរក។ Digital មាន Select "គ្រប់ទ្រង់ទ្រាយ"; Physical មិនមាន ព្រោះសៀវភៅក្រដាសគ្មាន PDF ឬ EPUB។
+- **ខាងឆ្វេង** — តម្រង (Filter)៖ ទ្រង់ទ្រាយ/ស្ថានភាព, ប្រភេទសៀវភៅ, ភាសា, ឆ្នាំ។
+- **ខាងស្តាំ** — Tab, តម្រៀបតាម, ប៊ូតុងក្រឡា/បញ្ជី និងតំបន់លទ្ធផល។
+
+### Flow
+
+```
+អ្នកប្រើចុច Search / Apply / Tab / Sort
+        ↓
+useBooksCatalog.js  →  load()   ← ទីតាំងតែមួយដែលនឹងហៅ API
+        ↓
+   status ប្តូរ
+        ↓
+BooksCatalog.vue មើល status ហើយបង្ហាញ៖
+   loading   → "កំពុងផ្ទុក…"
+   updating  → "ប្រព័ន្ធកំពុងធ្វើបច្ចុប្បន្នភាព"   ← ស្ថានភាពបច្ចុប្បន្ន
+   empty     → "រកមិនឃើញសៀវភៅ"
+   ready     → បង្ហាញសៀវភៅ (Book Card)
+```
+
+> ⚠️ "កំពុងធ្វើបច្ចុប្បន្នភាព" **មិនមែន error ទេ** — ជាការរចនាដើម្បីរង់ចាំ Backend។
+
+---
+
+## 3. ប៊ូតុងនីមួយៗធ្វើអ្វី
+
+| អ្នកធ្វើ | ពេលនេះកើតអ្វី |
+|---|---|
+| វាយអត្ថបទ រួចចុច **ស្វែងរក** | ហៅ `load()` → លទ្ធផលនៅតែជាសារដដែល |
+| ធីក Checkbox | ចងចាំការជ្រើស តែមិនផ្លាស់ប្តូរអ្វី រហូតដល់ចុច **អនុវត្តតម្រង** |
+| ចុច **អនុវត្តតម្រង** / ប្តូរ Tab / ប្តូរ "តម្រៀបតាម" | ហៅ `load()` → លទ្ធផលនៅតែជាសារដដែល |
+| ចុច **ព្យាយាមម្តងទៀត** | ហៅ `load()` → លទ្ធផលនៅតែជាសារដដែល |
+| ចុចក្រឡា/បញ្ជី | ចងចាំទម្រង់ តែមើលមិនឃើញព្រោះមិនទាន់មានសៀវភៅ |
+
+ទំព័រមើលទៅដូចមិនធ្វើអ្វី ព្រោះ `load()` មិនទាន់ហៅ Backend។ វាគ្រាន់តែកំណត់ status ជា `updating` រាល់ពេល។
+
+---
+
+## 4. Digital ខុស Physical ត្រង់ណា
+
+Sidebar "ប្រភេទសៀវភៅ" មានទាំងពីរទំព័រ ហើយបង្ហាញសារ "ប្រភេទសៀវភៅនឹងបង្ហាញនៅទីនេះ នៅពេលបណ្ណាល័យបន្ថែម" ព្រោះរង់ចាំ API។
+ភាពខុសគ្នាគឺនៅ **ជួរ Tab ខាងលើ** (តាម Figma)៖
+
+| | Tab ក្នុង Figma | ប្រភពទិន្នន័យ |
+|---|---|---|
+| **Digital** | ប្រភេទឯកសារ៖ សៀវភៅអេឡិចត្រូនិក, ទិនានុប្បវត្តិ, និក្ខេបបទ, ឯកសារមេរៀន (៥ Tab) | កំណត់ជាប់ក្នុងកូដ មិនត្រូវការ API |
+| **Physical** | ប្រភេទសៀវភៅ៖ Computer Science, Management, Law, Accounting | ត្រូវទាញពី API |
+
+ឈ្មោះប្រភេទសៀវភៅពិតរបស់បណ្ណាល័យមិនទាន់ដឹង ហើយមិនដាក់ទិន្នន័យ Demo
+ដូច្នេះ Physical បង្ហាញតែ Tab **"សៀវភៅរូបវន្តទាំងអស់"** មួយ។
+មាន comment `TODO(books-categories)` ក្នុង `PhysicalBooksPage.vue`។
+
+---
+
+## 5. កែកន្លែងណាខ្លះ · កែពីណាទៅណា · ហេតុអ្វី
+
+| # | ឯកសារ | កែពី | កែទៅ | ហេតុអ្វី |
+|---|---|---|---|---|
+| 1 | `useBooksCatalog.js` | ខ្វះ / ទទេ ឬមានតែកូដមួយផ្នែក (គ្មាន `BOOKS_STATUS`) | មាន `export const BOOKS_STATUS = Object.freeze({...})`, `BOOKS_PAGE_SIZE`, `useBooksCatalog` | ដោះស្រាយ Error *does not provide an export named 'BOOKS_STATUS'* |
+| 2 | `useBooksCatalog.js` → `load()` | — | កំណត់ status ជា `updating` មិនហៅ API | Backend មិនទាន់រួចរាល់ |
+| 3 | `PhysicalBooksPage.vue` | Tab ជាប់ក្នុងកូដ | Tab តែ "ទាំងអស់" មួយ + `TODO(books-categories)` | មិនដឹងឈ្មោះប្រភេទពិត និងមិនដាក់ទិន្នន័យ Demo |
+| 4 | `DigitalBooksPage.vue` | — | Tab ៥ កំណត់ក្នុងកូដ | ប្រភេទឯកសារមិនពឹង API |
+| 5 | `BooksCatalog.vue` | — | បង្ហាញតាម status ៤ ប្រភេទ | ឱ្យ UI ប្តូរដោយស្វ័យប្រវត្តិពេល API មក |
+
+> 📝 តារាងនេះសង្ខេបពីការពន្យល់ក្នុងការសន្ទនា។ បើមានការកែផ្សេងទៀត សូមបន្ថែមជួរថ្មី។
+
+---
+
+## 6. ពេល Backend រួចរាល់
+
+1. កែតែ `load()` មួយមុខងារក្នុង `useBooksCatalog.js` ឱ្យទាញទិន្នន័យពី API (ឧទាហរណ៍កូដ៖ `BOOKS_DEV_GUIDE.md` §4)។
+2. API ឆ្លើយតបមានសៀវភៅ → status ប្តូរទៅ `ready`។ បើ Server បរាជ័យ → ត្រឡប់ទៅ `updating`។
+3. បង្កើត `BookCard.vue` សម្រាប់បង្ហាញសៀវភៅ។ សារ "កំពុងធ្វើបច្ចុប្បន្នភាព" នឹងបាត់ ហើយសៀវភៅលេចឡើង។
+4. ប្រើ `/categories` តែមួយសម្រាប់ទាំងពីរកន្លែង៖
+   - Sidebar (ទាំងពីរទំព័រ) → Checkbox ក្នុង "ប្រភេទសៀវភៅ"
+   - Tab របស់ Physical → ប៊ូតុងខាងលើ ពីបញ្ជីដូចគ្នា
+
+---
+
+## 7. ដោះស្រាយ Error ញឹកញាប់
+
+### `does not provide an export named 'BOOKS_STATUS'`
+
+```
+The requested module '/src/composables/useBooksCatalog.js'
+does not provide an export named 'BOOKS_STATUS' (at BooksCatalog.vue:30:10)
+```
+
+**មូលហេតុ** — `useBooksCatalog.js` មិនមាន `export const BOOKS_STATUS`។ ពេលនោះចុច Digital/Physical Books ហើយ Vue Router ផ្ទុក `BooksCatalog.vue` មិនបាន ទើបនៅទំព័រ Categories ដដែល។
+
+**វិធីដោះស្រាយ**
+
+1. បើក `src/composables/useBooksCatalog.js` ក្នុង VS Code ពិនិត្យថាទទេ ឬខ្វះ។
+2. លុបទាំងអស់ (`Ctrl+A` → `Delete`)។
+3. ចម្លងឯកសារត្រឹមត្រូវ (`Ctrl+A`, `Ctrl+C`) → បិទភ្ជាប់ (`Ctrl+V`) → រក្សាទុក (`Ctrl+S`)។
+4. ពិនិត្យថាបន្ទាត់ទី ២០ មាន `export const BOOKS_STATUS = Object.freeze({`។
+5. បើនៅតែមាន error៖ បិទ `npm run dev` ដំណើរការឡើងវិញ រួច refresh ដោយ `Ctrl+Shift+R`។
+6. ផ្ទៀងផ្ទាត់ឯកសារទាំង ៥ ក្នុង §1 ថាចម្លងពេញលេញ។
+
+---
+
+## 8. បញ្ជីការងារបន្ទាប់ (TODO)
+
+- [ ] តភ្ជាប់ `load()` ទៅ API
+- [ ] បង្កើត `BookCard.vue`
+- [ ] ទាញ Tab របស់ Physical ពី `/categories` ដោយស្វ័យប្រវត្តិ
+- [ ] ទាញ Checkbox "ប្រភេទសៀវភៅ" ក្នុង Sidebar ពី `/categories`
+
+---
+
+**ធ្វើដោយ MR. SOKHOM THANGCHENG · 20/Nov/2026**

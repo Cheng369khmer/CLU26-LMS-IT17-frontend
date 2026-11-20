@@ -78,7 +78,7 @@ function toggleFaq(i) {
 
 <template>
   <div class="service">
-    <!-- ===== 1. Hero Banner (ដូចរូប Figma ១០០% ទាញពាក្យពី i18n) ===== -->
+    <!-- ===== 1. Hero Banner ===== -->
     <section class="hero">
       <div class="wrap">
         <h1 class="hero__title">{{ t('service.heroTitle') }}</h1>
@@ -95,21 +95,37 @@ function toggleFaq(i) {
     <div class="wrap body">
       <!-- ===== 2. What we offer (Dynamic ពី Database) ===== -->
       <section aria-labelledby="offer-title">
-        <h2 id="offer-title" class="h2">{{ t('service.offerTitle') }}</h2>
-        <p class="sub">{{ t('service.offerSub') }}</p>
+        <header class="head">
+          <h2 id="offer-title" class="h2">{{ t('service.offerTitle') }}</h2>
+          <p class="sub">{{ t('service.offerSub') }}</p>
+        </header>
 
-        <div v-if="loading" class="panel" style="margin-top: 16px; text-align: center;">
-          <p class="sub">{{ t('service.loading') }}</p>
-        </div>
+        <!-- Loading: skeleton cards (ជំនួសអក្សរ Loading ធម្មតា) -->
+        <template v-if="loading">
+          <p class="sr-only" role="status">{{ t('service.loading') }}</p>
+          <div class="cards" aria-hidden="true">
+            <div v-for="n in 3" :key="n" class="card card--skeleton">
+              <span class="sk sk--icon"></span>
+              <span class="sk sk--title"></span>
+              <span class="sk sk--line"></span>
+              <span class="sk sk--line sk--short"></span>
+            </div>
+          </div>
+        </template>
 
-        <div v-else-if="localizedServices.length === 0" class="panel" style="margin-top: 16px; text-align: center;">
-          <p class="sub">{{ t('service.noServices') }}</p>
+        <!-- Empty state -->
+        <div v-else-if="localizedServices.length === 0" class="empty">
+          <span class="empty__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" /></svg>
+          </span>
+          <p class="empty__text">{{ t('service.noServices') }}</p>
+          <router-link to="/contact" class="empty__btn">{{ t('nav.contact') }}</router-link>
         </div>
 
         <div v-else class="cards">
           <article v-for="s in localizedServices" :key="s.id || s.key" class="card">
             <span class="card__icon" :style="{ background: s.color || '#8a1538' }" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <template v-if="s.icon === 'book'"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" /></template>
                 <template v-else-if="s.icon === 'monitor'"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></template>
                 <template v-else-if="s.icon === 'users'"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></template>
@@ -121,7 +137,10 @@ function toggleFaq(i) {
             <h3 class="card__title">{{ s.displayTitle }}</h3>
             <p class="card__km">{{ s.subTitle }}</p>
             <p class="card__text">{{ s.displayText }}</p>
-            <router-link :to="s.route || '/contact'" class="card__more">{{ t('service.learnMore') }} →</router-link>
+            <router-link :to="s.route || '/contact'" class="card__more">
+              {{ t('service.learnMore') }}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </router-link>
           </article>
         </div>
       </section>
@@ -143,9 +162,13 @@ function toggleFaq(i) {
 
         <div class="panel">
           <h2 class="h3">{{ t('service.openingHours') }}</h2>
-          <p v-if="localizedHours.length === 0" class="sub" style="margin-top: 14px;">
-            {{ t('service.noHours') }}
-          </p>
+
+          <div v-if="localizedHours.length === 0" class="empty empty--inline">
+            <span class="empty__icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            </span>
+            <p class="empty__text">{{ t('service.noHours') }}</p>
+          </div>
           <dl v-else class="hours">
             <div v-for="(h, idx) in localizedHours" :key="idx" class="hours__row">
               <dt>{{ h.day }}</dt>
@@ -154,7 +177,7 @@ function toggleFaq(i) {
           </dl>
 
           <a v-if="contactEmail" :href="`mailto:${contactEmail}`" class="mail">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 7L2 7" /></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 7L2 7" /></svg>
             {{ contactEmail }}
           </a>
         </div>
@@ -163,11 +186,16 @@ function toggleFaq(i) {
       <!-- ===== 4. FAQ (Dynamic ពី Database) ===== -->
       <section aria-labelledby="faq-title" class="faq">
         <h2 id="faq-title" class="h3">{{ t('service.faqTitle') }}</h2>
-        <div v-if="localizedFaqs.length === 0" class="panel">
-          <p class="sub">{{ t('service.noFaqs') }}</p>
+
+        <div v-if="localizedFaqs.length === 0" class="empty">
+          <span class="empty__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" /></svg>
+          </span>
+          <p class="empty__text">{{ t('service.noFaqs') }}</p>
         </div>
+
         <template v-else>
-          <div v-for="(f, i) in localizedFaqs" :key="i" class="faq__item">
+          <div v-for="(f, i) in localizedFaqs" :key="i" class="faq__item" :class="{ 'is-open': openFaq === i }">
             <h3 class="faq__head">
               <button
                 type="button"

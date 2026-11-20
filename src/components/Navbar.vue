@@ -1,4 +1,10 @@
 <script setup>
+/**
+ * Navbar.vue
+ * ---------------------------------------------------------------------------
+ * របារ Navigation ខាងលើ: Logo · Menu (មាន Dropdown "Books") · ភាសា · Login/Register
+ * Styles ទាំងអស់នៅក្នុង src/style.css (Section "NAVBAR STYLES")។
+ */
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -11,10 +17,14 @@ const { t, locale } = useI18n()
 
 const route = useRoute()
 const { isLoggedIn } = useAuth()
-const menuOpen = ref(false)
-const openDropdown = ref(null)
-const langDropdownOpen = ref(false) // State សម្រាប់បើក-បិទ Dropdown ភាសា
 
+/* ================= State ================= */
+const menuOpen = ref(false) // Menu លើ Mobile (Hamburger)
+const openDropdown = ref(null) // key នៃ Dropdown ដែលកំពុងបើក (ឧ. 'books') ឬ null
+const langDropdownOpen = ref(false) // Dropdown ភាសា
+
+/* ================= ភាសា (Language) ================= */
+/** ប្តូរភាសា + ចងចាំក្នុង localStorage + ប្រាប់ Parent តាម event 'language-change' */
 function setLanguage(lang) {
   langDropdownOpen.value = false
   if (locale.value === lang) return
@@ -23,29 +33,32 @@ function setLanguage(lang) {
   emit('language-change', lang)
 }
 
-/* ================= NAVBAR : menu links ================= */
+/* ================= NAVBAR : menu links =================
+   - Item ដែលមាន `children` = Dropdown; ដែលមាន `to` = Link ធម្មតា
+   - `key` ត្រូវតែដូចឈ្មោះ Route (route.name) ដើម្បីឱ្យ Active state ដំណើរការ
+   - Dropdown "Books": Digital មុន Physical (តាម Figma) */
 const links = computed(() => [
   { key: 'home', label: t('nav.home'), to: '/' },
   {
     key: 'books',
     label: t('nav.books'),
     children: [
-      { key: 'physical', label: t('nav.physical'), to: '/physical-books' },
       { key: 'digital', label: t('nav.digital'), to: '/digital-books' },
+      { key: 'physical', label: t('nav.physical'), to: '/physical-books' },
     ],
   },
-  { key: 'categories', label: t('nav.categories'), to: { path: '/', hash: '#categories' } },
+  { key: 'categories', label: t('nav.categories'), to: '/categories' },
   { key: 'service', label: t('nav.service'), to: '/service' },
   { key: 'about', label: t('nav.about'), to: '/about' },
   { key: 'contact', label: t('nav.contact'), to: '/contact' },
 ])
 
-const activeKey = computed(() => {
-  if (route.name === 'home') return route.hash === '#categories' ? 'categories' : 'home'
-  return route.name
-})
+/* ================= Active state ================= */
+const activeKey = computed(() => route.name)
+/** Dropdown ត្រូវបានគូសជា Active ពេលទំព័រ child ណាមួយកំពុងបើក */
 const isGroupActive = (l) => l.children.some((c) => c.key === activeKey.value)
 
+/* ================= បើក / បិទ Dropdown និង Menu ================= */
 function toggleDropdown(key) {
   openDropdown.value = openDropdown.value === key ? null : key
   langDropdownOpen.value = false
@@ -56,16 +69,19 @@ function closeAll() {
   menuOpen.value = false
 }
 
+/** ចុចក្រៅ Dropdown → បិទ */
 function onDocClick(e) {
   if (!e.target.closest('.nav__dropdown')) openDropdown.value = null
   if (!e.target.closest('.lang-dropdown')) langDropdownOpen.value = false
 }
+/** ចុច Esc → បិទ Dropdown ទាំងអស់ */
 function onKey(e) {
   if (e.key === 'Escape') {
     openDropdown.value = null
     langDropdownOpen.value = false
   }
 }
+// ចុះឈ្មោះ Listener ពេល Mount ហើយដកចេញពេល Unmount (ការពារ Memory leak)
 onMounted(() => {
   document.addEventListener('click', onDocClick)
   document.addEventListener('keydown', onKey)

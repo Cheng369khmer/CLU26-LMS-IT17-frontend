@@ -475,4 +475,105 @@ VITE_USE_MOCK=false
 
 ---
 
+<<<<<<< Updated upstream
 _ធ្វើដោយ **MR. SOKHOM THANGCHENG** · 18/Nov/26_
+=======
+
+_ធ្វើដោយ **MR. SOKHOM THANGCHENG** · 18/Nov/26_
+
+# កំណត់ត្រាការកែប្រែ (Update Notes Day update៖ 2026-11-20) — CLU LMS Frontend
+
+
+## មាតិកា
+
+1. [Navbar និងប្រព័ន្ធប្តូរភាសា](#១-navbar-និងប្រព័ន្ធប្តូរភាសា)
+2. [ទំព័រដើម (HomePage.vue)](#២-ទំព័រដើម-homepagevue)
+3. [ទំព័រសេវាកម្ម (ServicePage.vue)](#៣-ទំព័រសេវាកម្ម-servicepagevue)
+4. [CSS កណ្តាល (`src/style.css`) និង Responsive](#៤-css-កណ្តាល-srcstylecss-និង-responsive)
+5. [តួនាទី សិទ្ធិប្រើប្រាស់ និងតក្កវិជ្ជាប្រព័ន្ធ (Roles & Logic)](#៥-តួនាទី-សិទ្ធិប្រើប្រាស់-និងតក្កវិជ្ជាប្រព័ន្ធ-roles--logic)
+6. [Git Workflow និងសមាសភាពក្រុម](#៦-git-workflow-និងសមាសភាពក្រុម)
+
+---
+
+## ១. Navbar និងប្រព័ន្ធប្តូរភាសា
+
+ឯកសារពាក់ព័ន្ធ៖ `Navbar.vue`, `i18n`, `en.json`, `km.json`
+
+- បង្ហាញតែរូបសញ្ញា Logo របស់សាកលវិទ្យាល័យ ចេនឡា (`clu-logo.png`) ជាមួយឈ្មោះសាកលវិទ្យាល័យ ដោយដកប្រអប់ស៊ុមជុំវិញចេញ។
+- ប្តូរប៊ូតុងទង់ជាតិ ២ ដាក់ទន្ទឹមគ្នា ទៅជា **Language Dropdown** (`ខ្មែរ / EN`)
+  - បង្ហាញទង់ជាតិបច្ចុប្បន្នដោយគ្មានស៊ុមរំខាន
+  - លោតបញ្ជីជ្រើសរើសភាសានៅពេលចុច
+- សម្អាត Key ស្ទួន (`Duplicate object key`) និងបញ្ចូលពាក្យបកប្រែពេញលេញក្នុង `en.json` និង `km.json` សម្រាប់គ្រប់ទំព័រទាំងអស់។
+
+## ២. ទំព័រដើម (HomePage.vue)
+
+ឯកសារពាក់ព័ន្ធ៖ `HomePage.vue`, `en.json`, `km.json`
+
+- រចនាផ្ទាំង **Hero** លាតពេញអេក្រង់ (Full Screen) តាមគំរូ Figma និង iQuiz Style ដោយមានរូបរាងធរណីមាត្រលម្អផ្ទៃខាងក្រោយ (Decorative Shapes)។
+- បន្ថែមចលនារត់សរសេរអក្សរ (**Typewriter Effect**) លើចំណងជើងធំ ដែលដំណើរការដោយស្វ័យប្រវត្តិទាំងភាសា **ខ្មែរ និង អង់គ្លេស**។
+- បន្ថែមគំនូរ **3D Stacked & Jumping Books** (សៀវភៅ 3D តម្រៀបត្រួតលើគ្នា ៣ ជាន់ និងសៀវភៅឈរ ២ ក្បាលនៅពីលើមានចលនាលោតអណ្តែត)។
+- ពង្រីកប្រអប់ស្វែងរកសៀវភៅឱ្យវែងទូលាយ ភ្ជាប់ជាមួយជម្រើសប្រភេទសៀវភៅ (`Category Dropdown`) និងដកបន្ទាត់គូសពីក្រោមចេញពីប៊ូតុងសកម្មភាព។
+- តភ្ជាប់ផ្នែកស្ថិតិ (Stats), ប្រភេទសៀវភៅ (`#categories`) និងបញ្ជីសៀវភៅថ្មីៗ ឱ្យទាញទិន្នន័យ Dynamic ពី Backend API (`/public/home-data`)។
+
+## ៣. ទំព័រសេវាកម្ម (ServicePage.vue)
+
+ឯកសារពាក់ព័ន្ធ៖ `ServicePage.vue`, `en.json`, `km.json`
+
+- រៀបចំ Hero Banner ពណ៌ខៀវចាស់ កាតសេវាកម្ម ជំហាននៃការខ្ចីសៀវភៅ ម៉ោងធ្វើការ និងសំណួរ-ចម្លើយ (FAQ) តាមគំរូ Figma។
+- លុបទិន្នន័យក្លែងក្លាយចេញ ដើម្បីរង់ចាំទាញទិន្នន័យពិតពី Database (`/public/library-info`) នៅពេល Admin ឬ Librarian បញ្ចូល និងធ្វើបច្ចុប្បន្នភាព។
+
+## ៤. CSS កណ្តាល (`src/style.css`) និង Responsive
+
+ឯកសារពាក់ព័ន្ធ៖ `src/style.css`, `App.vue`, `Navbar.vue`, `HomePage.vue`, `ServicePage.vue`
+
+- ដក `<style>` ចេញពី Component នីមួយៗ ហើយប្រមូលផ្តុំ CSS ទាំងអស់មកទុកក្នុង `src/style.css` តែមួយកន្លែង។
+- រៀបចំ **Responsive Design** សម្រាប់គ្រប់ទំហំអេក្រង់ (`1200px`, `992px`, `640px`, `380px`) ឱ្យដំណើរការបានស្អាតទាំងលើ Desktop, Laptop, Tablet និងទូរស័ព្ទដៃ។
+
+_ធ្វើដោយ **MR. SOKHOM THANGCHENG** · 20/Nov/26_
+
+## 11. Git Push to Branch (19.11.2026)
+
+```powershell
+git checkout main
+git pull origin main
+
+# បង្កើត develop
+git checkout -b develop
+git push -u origin develop
+
+# បង្កើត Branch សម្រាប់ Portal ទាំង ៣
+git checkout -b feature/student-portal
+git push -u origin feature/student-portal
+
+git checkout develop
+git checkout -b feature/librarian-portal
+git push -u origin feature/librarian-portal
+
+git checkout develop
+git checkout -b feature/admin-portal
+git push -u origin feature/admin-portal
+
+## 12 ជំហាន Push ចូល develop
+
+# 1. រក្សាទុកការកែប្រែជាបណ្តោះអាសន្ន (-u ដើម្បីបូកទាំង src/i18n/ ដែលជា Untracked)
+git stash -u
+
+# 2. ប្តូរទៅ develop ហើយទាញកូដថ្មី
+git checkout develop
+git pull origin develop
+
+# 3. បញ្ចូលកូដពី main (ដែល develop យឹត ៤ Commit)
+git fetch origin
+git merge origin/main
+
+# 4. យកការកែប្រែរបស់អ្នកមកវិញ
+git stash pop
+
+# 5. ពិនិត្យ រួច Commit
+git status
+git add .
+git commit -m "feat(frontend): redesign navbar, home & service pages, add i18n and central CSS"
+
+# 6. Push
+git push origin develop
+>>>>>>> Stashed changes

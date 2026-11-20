@@ -1,104 +1,76 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 
-/* ================= SERVICE PAGE (Figma: Service Page – Desktop 1440) =================
-   Everything you may want to edit (text, hours, links) is in the data below. */
+const { t, locale } = useI18n()
 
-// 6 service cards. `to` is where "Learn more" goes; change it when a detail page exists.
-const services = [
-  {
-    key: 'borrowing',
-    icon: 'book',
-    color: '#8a1538',
-    title: 'Book Borrowing & Returns',
-    km: 'ការខ្ចី និងសងសៀវភៅ',
-    text: 'Borrow printed books with your library card and return them at the desk or the book drop.',
-    to: '/physical-books',
-  },
-  {
-    key: 'digital',
-    icon: 'monitor',
-    color: '#2563eb',
-    title: 'Digital Library',
-    km: 'បណ្ណាល័យឌីជីថល',
-    text: 'Read e-books and PDFs on campus or from home. Open-access titles are free for everyone.',
-    to: '/digital-books',
-  },
-  {
-    key: 'rooms',
-    icon: 'users',
-    color: '#0f8a6b',
-    title: 'Study Rooms',
-    km: 'បន្ទប់សិក្សា',
-    text: 'Reserve quiet rooms for group work or exam preparation. Book up to 2 hours at a time.',
-    to: '/reservations',
-  },
-  {
-    key: 'research',
-    icon: 'search',
-    color: '#7c5cc4',
-    title: 'Research Assistance',
-    km: 'ជំនួយការស្រាវជ្រាវ',
-    text: 'Ask a librarian for help with finding sources, citations, and thesis research.',
-    to: '/contact',
-  },
-  {
-    key: 'printing',
-    icon: 'printer',
-    color: '#e0561b',
-    title: 'Printing & Scanning',
-    km: 'ការបោះពុម្ព និងស្កេន',
-    text: 'Print, copy and scan documents at the self-service station on the ground floor.',
-    to: '/contact',
-  },
-  {
-    key: 'loan',
-    icon: 'swap',
-    color: '#0e8aa0',
-    title: 'Inter-Library Loan',
-    km: 'ការខ្ចីរវាងបណ្ណាល័យ',
-    text: 'Request books we do not hold from partner university libraries.',
-    to: '/contact',
-  },
-]
+const loading = ref(true)
+const openFaq = ref(0)
 
-const steps = [
-  { title: 'Get a library card', text: 'Register online or at the front desk with your student or staff ID.' },
-  { title: 'Find your book', text: 'Search the catalogue by title, author, or ISBN and check availability.' },
-  { title: 'Borrow it', text: 'Press Borrow Book online, or bring the book to the desk to check it out.' },
-  { title: 'Return on time', text: 'Return by the due date to avoid fines. You can renew online.' },
-]
+// 1. State សម្រាប់ទិន្នន័យពិតពី Database (ទទេទាំងអស់ រង់ចាំ Admin/Librarian បញ្ចូល)
+const servicesList = ref([])
+const hoursList = ref([])
+const faqsList = ref([])
+const contactEmail = ref('')
 
-// Opening hours — check against the real timetable before launch.
-const hours = [
-  { day: 'Monday – Friday', time: '7:30 AM – 5:00 PM', closed: false },
-  { day: 'Saturday', time: '8:00 AM – 5:30 PM', closed: false },
-  { day: 'Sunday', time: 'Closed', closed: true },
-  { day: 'Public holidays', time: 'Closed', closed: true },
-]
-const email = 'library@clu.edu.kh'
+// 2. ទាញទិន្នន័យពិតពី Laravel API ពេលបើកទំព័រ (ប្រើ fetch ស្តង់ដារ មិនឱ្យគាំងទំព័រ)
+onMounted(async () => {
+  loading.value = true
+  try {
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
+    const response = await fetch(`${apiUrl}/public/library-info`, {
+      headers: { Accept: 'application/json' },
+    })
+    if (response.ok) {
+      const data = await response.json()
+      servicesList.value = data.services || []
+      hoursList.value = data.hours || []
+      faqsList.value = data.faqs || []
+      contactEmail.value = data.settings?.contact_email || ''
+    }
+  } catch {
+    // បើ Backend មិនទាន់បើក ឬគ្មានទិន្នន័យ ទុកឱ្យនៅទទេ (មិនគាំងទំព័រឡើយ)
+    servicesList.value = []
+    hoursList.value = []
+    faqsList.value = []
+  } finally {
+    loading.value = false
+  }
+})
 
-// Answers follow the default rules in the `settings` table (loan_days 14, renew_max 2, renew_days 7, fine_per_day 2000, max_unpaid_fine 200000).
-const faqs = [
-  {
-    q: 'How long can I keep a borrowed book?',
-    a: 'Printed books can be kept for 14 days. You can renew a loan up to 2 times, 7 days each, unless another reader has reserved the book.',
-  },
-  {
-    q: 'Do I need to log in to read digital books?',
-    a: 'You can browse the digital library without an account. Sign in with your student account to open the full text.',
-  },
-  {
-    q: 'How do I reserve a study room?',
-    a: 'Sign in, open Reservations, and pick a free time slot. Each booking lasts up to 2 hours.',
-  },
-  {
-    q: 'What happens if I return a book late?',
-    a: 'A fine of 2,000 KHR per day applies. Borrowing is paused while your unpaid fines are above 200,000 KHR.',
-  },
-]
+// 3. រៀបចំទិន្នន័យពី Database តាមភាសាដែល User ជ្រើសរើស (km ឬ en)
+const localizedServices = computed(() => {
+  return servicesList.value.map((s) => ({
+    ...s,
+    displayTitle: locale.value === 'km' ? (s.title_km || s.title_en) : (s.title_en || s.title_km),
+    subTitle: locale.value === 'km' ? s.title_en : s.title_km,
+    displayText: locale.value === 'km' ? (s.desc_km || s.desc_en) : (s.desc_en || s.desc_km),
+  }))
+})
 
-const openFaq = ref(0) // first question is open, like the design
+const localizedHours = computed(() => {
+  return hoursList.value.map((h) => ({
+    day: locale.value === 'km' ? (h.day_km || h.day_en) : (h.day_en || h.day_km),
+    time: h.is_closed ? t('service.closed') : h.time,
+    closed: Boolean(h.is_closed),
+  }))
+})
+
+const localizedFaqs = computed(() => {
+  return faqsList.value.map((f) => ({
+    q: locale.value === 'km' ? (f.question_km || f.question_en) : (f.question_en || f.question_km),
+    a: locale.value === 'km' ? (f.answer_km || f.answer_en) : (f.answer_en || f.answer_km),
+  }))
+})
+
+// 4. ជំហាននៃការខ្ចីសៀវភៅ (ទាញពាក្យពី i18n)
+const steps = computed(() => [
+  { title: t('service.step1Title'), text: t('service.step1Text') },
+  { title: t('service.step2Title'), text: t('service.step2Text') },
+  { title: t('service.step3Title'), text: t('service.step3Text') },
+  { title: t('service.step4Title'), text: t('service.step4Text') },
+])
+
 function toggleFaq(i) {
   openFaq.value = openFaq.value === i ? null : i
 }
@@ -106,29 +78,37 @@ function toggleFaq(i) {
 
 <template>
   <div class="service">
-    <!-- ===== Hero ===== -->
+    <!-- ===== 1. Hero Banner (ដូចរូប Figma ១០០% ទាញពាក្យពី i18n) ===== -->
     <section class="hero">
       <div class="wrap">
-        <h1 class="hero__title">Library Services</h1>
-        <p class="hero__km">សេវាកម្មបណ្ណាល័យ</p>
-        <p class="hero__text">Everything you need to study, research, and borrow at Chenla University Library, all in one place.</p>
+        <h1 class="hero__title">{{ t('service.heroTitle') }}</h1>
+        <p class="hero__km">{{ t('service.heroSub') }}</p>
+        <p class="hero__text">{{ t('service.heroDesc') }}</p>
         <nav class="crumbs" aria-label="Breadcrumb">
-          <router-link to="/">Home</router-link>
+          <router-link to="/">{{ t('nav.home') }}</router-link>
           <span aria-hidden="true">›</span>
-          <span aria-current="page">Service</span>
+          <span aria-current="page">{{ t('nav.service') }}</span>
         </nav>
       </div>
     </section>
 
     <div class="wrap body">
-      <!-- ===== What we offer ===== -->
+      <!-- ===== 2. What we offer (Dynamic ពី Database) ===== -->
       <section aria-labelledby="offer-title">
-        <h2 id="offer-title" class="h2">What we offer</h2>
-        <p class="sub">Choose a service to learn more</p>
+        <h2 id="offer-title" class="h2">{{ t('service.offerTitle') }}</h2>
+        <p class="sub">{{ t('service.offerSub') }}</p>
 
-        <div class="cards">
-          <article v-for="s in services" :key="s.key" class="card">
-            <span class="card__icon" :style="{ background: s.color }" aria-hidden="true">
+        <div v-if="loading" class="panel" style="margin-top: 16px; text-align: center;">
+          <p class="sub">{{ t('service.loading') }}</p>
+        </div>
+
+        <div v-else-if="localizedServices.length === 0" class="panel" style="margin-top: 16px; text-align: center;">
+          <p class="sub">{{ t('service.noServices') }}</p>
+        </div>
+
+        <div v-else class="cards">
+          <article v-for="s in localizedServices" :key="s.id || s.key" class="card">
+            <span class="card__icon" :style="{ background: s.color || '#8a1538' }" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <template v-if="s.icon === 'book'"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" /></template>
                 <template v-else-if="s.icon === 'monitor'"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></template>
@@ -138,20 +118,20 @@ function toggleFaq(i) {
                 <template v-else><path d="m17 1 4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="m7 23-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></template>
               </svg>
             </span>
-            <h3 class="card__title">{{ s.title }}</h3>
-            <p class="card__km">{{ s.km }}</p>
-            <p class="card__text">{{ s.text }}</p>
-            <router-link :to="s.to" class="card__more" :aria-label="`Learn more about ${s.title}`">Learn more →</router-link>
+            <h3 class="card__title">{{ s.displayTitle }}</h3>
+            <p class="card__km">{{ s.subTitle }}</p>
+            <p class="card__text">{{ s.displayText }}</p>
+            <router-link :to="s.route || '/contact'" class="card__more">{{ t('service.learnMore') }} →</router-link>
           </article>
         </div>
       </section>
 
-      <!-- ===== How to borrow + Opening hours ===== -->
+      <!-- ===== 3. How to borrow + Opening hours ===== -->
       <section class="pair">
         <div class="panel">
-          <h2 class="h3">How to borrow a book</h2>
+          <h2 class="h3">{{ t('service.howToBorrow') }}</h2>
           <ol class="steps">
-            <li v-for="(st, i) in steps" :key="st.title" class="step">
+            <li v-for="(st, i) in steps" :key="i" class="step">
               <span class="step__no">{{ i + 1 }}</span>
               <div>
                 <p class="step__title">{{ st.title }}</p>
@@ -162,204 +142,57 @@ function toggleFaq(i) {
         </div>
 
         <div class="panel">
-          <h2 class="h3">Opening hours</h2>
-          <dl class="hours">
-            <div v-for="h in hours" :key="h.day" class="hours__row">
+          <h2 class="h3">{{ t('service.openingHours') }}</h2>
+          <p v-if="localizedHours.length === 0" class="sub" style="margin-top: 14px;">
+            {{ t('service.noHours') }}
+          </p>
+          <dl v-else class="hours">
+            <div v-for="(h, idx) in localizedHours" :key="idx" class="hours__row">
               <dt>{{ h.day }}</dt>
               <dd :class="{ 'is-closed': h.closed }">{{ h.time }}</dd>
             </div>
           </dl>
-          <a :href="`mailto:${email}`" class="mail">
+
+          <a v-if="contactEmail" :href="`mailto:${contactEmail}`" class="mail">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 7L2 7" /></svg>
-            {{ email }}
+            {{ contactEmail }}
           </a>
         </div>
       </section>
 
-      <!-- ===== FAQ ===== -->
+      <!-- ===== 4. FAQ (Dynamic ពី Database) ===== -->
       <section aria-labelledby="faq-title" class="faq">
-        <h2 id="faq-title" class="h3">Frequently asked questions</h2>
-        <div v-for="(f, i) in faqs" :key="f.q" class="faq__item">
-          <h3 class="faq__head">
-            <button
-              type="button"
-              class="faq__btn"
-              :aria-expanded="openFaq === i"
-              :aria-controls="`faq-${i}`"
-              @click="toggleFaq(i)"
-            >
-              <span>{{ f.q }}</span>
-              <svg class="faq__chev" :class="{ 'is-open': openFaq === i }" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-            </button>
-          </h3>
-          <div v-show="openFaq === i" :id="`faq-${i}`" class="faq__body">{{ f.a }}</div>
+        <h2 id="faq-title" class="h3">{{ t('service.faqTitle') }}</h2>
+        <div v-if="localizedFaqs.length === 0" class="panel">
+          <p class="sub">{{ t('service.noFaqs') }}</p>
         </div>
+        <template v-else>
+          <div v-for="(f, i) in localizedFaqs" :key="i" class="faq__item">
+            <h3 class="faq__head">
+              <button
+                type="button"
+                class="faq__btn"
+                :aria-expanded="openFaq === i"
+                :aria-controls="`faq-${i}`"
+                @click="toggleFaq(i)"
+              >
+                <span>{{ f.q }}</span>
+                <svg class="faq__chev" :class="{ 'is-open': openFaq === i }" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </h3>
+            <div v-show="openFaq === i" :id="`faq-${i}`" class="faq__body">{{ f.a }}</div>
+          </div>
+        </template>
       </section>
 
-      <!-- ===== Help banner ===== -->
+      <!-- ===== 5. Help banner ===== -->
       <section class="help">
         <div>
-          <h2 class="help__title">Need help? Ask a librarian</h2>
-          <p class="help__text">We reply to every message within one working day.</p>
+          <h2 class="help__title">{{ t('service.helpTitle') }}</h2>
+          <p class="help__text">{{ t('service.helpText') }}</p>
         </div>
-        <router-link to="/contact" class="help__btn">Contact Us</router-link>
+        <router-link to="/contact" class="help__btn">{{ t('nav.contact') }}</router-link>
       </section>
     </div>
   </div>
 </template>
-
-<style scoped>
-.service {
-  --accent: #8a1538;
-  --accent-dark: #730f2e;
-  --gold: #fbbf24;
-  --white: #ffffff;
-  --border: #e4e8ee;
-  --surface: #f5f7fa;
-  --ink: #15263f;
-  --muted: #5b6b82;
-
-  background: var(--surface);
-  color: var(--ink);
-  font-family: 'Kantumruy Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  line-height: 1.6;
-}
-.service *,
-.service *::before,
-.service *::after { box-sizing: border-box; }
-.service h1, .service h2, .service h3, .service p, .service dl, .service dd, .service ol { margin: 0; padding: 0; }
-.service a { color: inherit; text-decoration: none; }
-.service :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.wrap { max-width: 1152px; margin: 0 auto; padding: 0 24px; }
-
-/* ---------- Hero ---------- */
-.hero { background: var(--ink); color: var(--white); padding: 32px 0 28px; }
-.hero__title { font-size: 32px; font-weight: 700; line-height: 1.2; }
-.hero__km { margin-top: 4px; font-size: 16px; font-weight: 600; color: var(--gold); }
-.hero__text { margin-top: 8px; max-width: 60ch; font-size: 14px; color: #c8d0dc; }
-.crumbs { display: flex; gap: 8px; margin-top: 14px; font-size: 12px; color: #c8d0dc; }
-.crumbs a:hover { color: var(--white); text-decoration: underline; }
-.crumbs [aria-current] { color: var(--white); font-weight: 600; }
-
-/* ---------- Body ---------- */
-.body { padding-top: 28px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 28px; }
-.h2 { font-size: 20px; font-weight: 700; }
-.h3 { font-size: 16px; font-weight: 700; }
-.sub { margin-top: 2px; font-size: 13px; color: var(--muted); }
-
-/* ---------- Cards ---------- */
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 18px;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-.card__icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-bottom: 12px; border-radius: 8px; color: var(--white); }
-.card__title { font-size: 15px; font-weight: 700; }
-.card__km { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--accent); }
-.card__text { margin-top: 8px; font-size: 13px; color: var(--muted); }
-.card__more { margin-top: auto; padding-top: 12px; font-size: 13px; font-weight: 700; color: var(--accent); }
-.card__more:hover { color: var(--accent-dark); text-decoration: underline; }
-
-/* ---------- How to borrow + hours ---------- */
-.pair { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
-.panel { padding: 20px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; }
-
-.steps { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
-.step { display: flex; gap: 12px; align-items: flex-start; }
-.step__no {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--white);
-  font-size: 12px;
-  font-weight: 700;
-}
-.step__title { font-size: 14px; font-weight: 700; }
-.step__text { font-size: 13px; color: var(--muted); }
-
-.hours { margin-top: 14px; }
-.hours__row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-.hours__row:last-child { border-bottom: 0; }
-.hours dd { font-weight: 700; }
-.hours dd.is-closed { color: #c0262d; }
-.mail { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--accent); }
-.mail:hover { text-decoration: underline; }
-
-/* ---------- FAQ ---------- */
-.faq { display: flex; flex-direction: column; gap: 10px; }
-.faq .h3 { margin-bottom: 4px; }
-.faq__item { background: var(--white); border: 1px solid var(--border); border-radius: 10px; }
-.faq__head { font-size: inherit; }
-.faq__btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 14px 16px;
-  background: none;
-  border: 0;
-  border-radius: 10px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  color: inherit;
-  cursor: pointer;
-}
-.faq__btn:hover { color: var(--accent); }
-.faq__chev { flex: none; transition: transform 0.15s; }
-.faq__chev.is-open { transform: rotate(180deg); }
-.faq__body { padding: 0 16px 14px; font-size: 13px; color: var(--muted); }
-
-/* ---------- Help banner ---------- */
-.help {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 24px;
-  background: var(--accent);
-  border-radius: 12px;
-  color: var(--white);
-}
-.help__title { font-size: 16px; font-weight: 700; }
-.help__text { font-size: 13px; color: #f3d5de; }
-.help__btn {
-  flex: none;
-  padding: 10px 22px;
-  background: var(--white);
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--accent);
-  transition: background-color 0.15s;
-}
-.help__btn:hover { background: #f3e3e8; }
-
-/* ---------- Responsive ---------- */
-@media (max-width: 960px) {
-  .cards { grid-template-columns: repeat(2, 1fr); }
-  .pair { grid-template-columns: 1fr; }
-}
-@media (max-width: 600px) {
-  .wrap { padding: 0 16px; }
-  .hero__title { font-size: 26px; }
-  .cards { grid-template-columns: 1fr; }
-  .help { flex-direction: column; align-items: flex-start; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .faq__chev { transition: none; }
-}
-</style>

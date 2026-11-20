@@ -1,6 +1,6 @@
 <template>
   <section class="page">
-    <h1>Contact Us</h1>
-    <p>ទំនាក់ទំនងយើងខ្ញុំ</p>
+    <h1>{{ $t('contact.title') }}</h1>
+    <p>{{ $t('contact.desc') }}</p>
   </section>
 </template>

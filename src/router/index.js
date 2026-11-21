@@ -1,7 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuth } from '../stores/auth'
 
+// ១. មុខងារកំណត់ទំព័រដើមតាម Role នីមួយៗពេល Login រួច
+function getDashboardByRole(role) {
+  if (role === 'admin') return '/admin/dashboard'
+  if (role === 'librarian' || role === 'library') return '/librarian/dashboard'
+  return '/student/dashboard'
+}
+
 const routes = [
+  // ================= ទំព័រសាធារណៈ (Public Routes - នរណាក៏ចូលបាន) =================
   { path: "/", name: "home", component: () => import("../views/HomePage.vue"), meta: { title: "Home" } },
   { path: "/books", redirect: "/physical-books" },
   { path: "/categories", name: "categories", component: () => import("../views/CategoriesPage.vue"), meta: { title: "Categories" } },
@@ -10,24 +18,73 @@ const routes = [
   { path: "/service", name: "service", component: () => import("../views/ServicePage.vue"), meta: { title: "Service" } },
   { path: "/about", name: "about", component: () => import("../views/AboutPage.vue"), meta: { title: "About" } },
   { path: "/contact", name: "contact", component: () => import("../views/ContactPage.vue"), meta: { title: "Contact Us" } },
+
+  // ================= ទំព័រសម្រាប់ភ្ញៀវមិនទាន់ Login (Guest Only) =================
   { path: "/login", name: "login", component: () => import("../views/LoginPage.vue"), meta: { title: "Sign in", hideChrome: true, guestOnly: true } },
   { path: "/register", name: "register", component: () => import("../views/RegisterPage.vue"), meta: { title: "Create account", hideChrome: true, guestOnly: true } },
 
-  // Pages that need a signed-in user (placeholders for now)
+  // ទំព័រពេលគ្មានសិទ្ធិចូលប្រើ (403 Unauthorized)
+  { path: "/unauthorized", name: "unauthorized", component: () => import("../views/NotFoundPage.vue"), meta: { title: "Unauthorized" } },
+
+  // ================= ទំព័រការពារសម្រាប់ ADMIN តែប៉ុណ្ណោះ =================
+  {
+    path: "/admin/dashboard",
+    name: "admin-dashboard",
+    component: () => import("../views/PlaceholderPage.vue"),
+    meta: { title: "ផ្ទាំងគ្រប់គ្រង Admin", requiresAuth: true, roles: ["admin"] },
+  },
+  {
+    path: "/admin/users",
+    name: "admin-users",
+    component: () => import("../views/PlaceholderPage.vue"),
+    meta: { title: "គ្រប់គ្រងអ្នកប្រើប្រាស់", requiresAuth: true, roles: ["admin"] },
+  },
+
+  // ================= ទំព័រការពាររួមសម្រាប់ ADMIN និង LIBRARIAN =================
+  {
+    path: "/admin/books/management",
+    name: "books-management",
+    component: () => import("../views/PlaceholderPage.vue"),
+    meta: { title: "គ្រប់គ្រងសៀវភៅ", requiresAuth: true, roles: ["admin", "librarian", "library"] },
+  },
+
+  // ================= ទំព័រការពារសម្រាប់ LIBRARIAN =================
+  {
+    path: "/librarian/dashboard",
+    name: "librarian-dashboard",
+    component: () => import("../views/PlaceholderPage.vue"),
+    meta: { title: "ផ្ទាំងបណ្ណារក្ស", requiresAuth: true, roles: ["librarian", "library", "admin"] },
+  },
+
+  // ================= ទំព័រការពារសម្រាប់ STUDENT =================
+  {
+    path: "/student/dashboard",
+    name: "student-dashboard",
+    component: () => import("../views/PlaceholderPage.vue"),
+    meta: { title: "ផ្ទាំងនិស្សិត", requiresAuth: true, roles: ["student"] },
+  },
+
+  // ================= ទំព័រទូទៅដែលត្រូវការ Login (គ្រប់ Role ចូលបាន) =================
   ...[
     { path: "/dashboard", name: "dashboard", title: "ផ្ទាំងគ្រប់គ្រង" },
     { path: "/reservations", name: "reservations", title: "ការកក់" },
     { path: "/my-reports", name: "my-reports", title: "របាយការណ៍ខ្ញុំ" },
     { path: "/my-books", name: "my-books", title: "សៀវភៅដែលបានខ្ចី" },
     { path: "/account", name: "account", title: "គណនីរបស់ខ្ញុំ" },
-  ].map((p) => ({ path: p.path, name: p.name, component: () => import("../views/PlaceholderPage.vue"), meta: { title: p.title, requiresAuth: true } })),
+  ].map((p) => ({
+    path: p.path,
+    name: p.name,
+    component: () => import("../views/PlaceholderPage.vue"),
+    meta: { title: p.title, requiresAuth: true },
+  })),
+
+  // 404 Not Found
   { path: "/:pathMatch(.*)*", name: "not-found", component: () => import("../views/NotFoundPage.vue"), meta: { title: "404" } },
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  // Supports links like /#categories, otherwise scroll to top on page change
   scrollBehavior(to, from, saved) {
     if (saved) return saved
     if (to.hash) return { el: to.hash, behavior: "smooth", top: 100 }
@@ -35,11 +92,30 @@ const router = createRouter({
   },
 })
 
-// Route guards: protect private pages, keep signed-in users away from login/register
+// ================= Navigation Guard ការពារគ្រប់ Route =================
 router.beforeEach((to) => {
-  const { isLoggedIn } = useAuth()
-  if (to.meta.requiresAuth && !isLoggedIn.value) return { name: 'login', query: { redirect: to.fullPath } }
-  if (to.meta.guestOnly && isLoggedIn.value) return { name: 'home' }
+  const { isLoggedIn, user } = useAuth()
+  const userRole = user.value?.role
+
+  // ១. បើមិនទាន់ Login តែចង់ចូលទំព័រការពារ -> រុញទៅ /login
+  if (to.meta.requiresAuth && !isLoggedIn.value) {
+    return { name: "login", query: { redirect: to.fullPath } }
+  }
+
+  // ២. បើ Login រួចហើយ តែចូល /login ឬ /register -> រុញទៅ Dashboard តាម Role របស់គេ
+  if (to.meta.guestOnly && isLoggedIn.value) {
+    return getDashboardByRole(userRole)
+  }
+
+  // ៣. បើចូល /dashboard ទូទៅ -> រុញទៅ Dashboard តាម Role ស្វ័យប្រវត្តិ
+  if (to.path === "/dashboard" && isLoggedIn.value) {
+    return getDashboardByRole(userRole)
+  }
+
+  // ៤. ពិនិត្យសិទ្ធិ Role (ឧ. Student លួចវាយ URL /admin/dashboard -> រុញទៅ /unauthorized)
+  if (to.meta.roles && !to.meta.roles.includes(userRole)) {
+    return { name: "unauthorized" }
+  }
 })
 
 router.afterEach((to) => {

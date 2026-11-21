@@ -264,6 +264,7 @@ git merge origin/main
 
 # 6. Push
 git push origin develop
+
 ```
 
 **ដោះស្រាយ Conflict**
@@ -476,3 +477,126 @@ does not provide an export named 'BOOKS_STATUS' (at BooksCatalog.vue:30:10)
 ---
 
 **ធ្វើដោយ MR. SOKHOM THANGCHENG · 20/Nov/2026**
+
+
+# ប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យ សាកលវិទ្យាល័យ ចេនឡា (CLU Library Management System)
+
+**កូដគម្រោង (Project Code):** `CLU26-LMS-IT17`  
+**ស្ថាប័ន (Institution):** សាកលវិទ្យាល័យ ចេនឡា (Chenla University)  
+**កាលបរិច្ឆេទបច្ចុប្បន្នភាពចុងក្រោយ (Last Updated):** 21 ខែវិច្ឆិកា ឆ្នាំ 2026 (`21.11.2026`)  
+
+---
+
+## មាតិកា (Table of Contents)
+1. [សេចក្តីផ្តើម និងបច្ចេកវិទ្យា (Overview & Tech Stack)](#១-សេចក្តីផ្តើម-និងបច្ចេកវិទ្យា-overview--tech-stack)
+2. [គោលការណ៍ស្ថាបត្យកម្ម និងសុវត្ថិភាព (Architecture & Security Rules)](#២-គោលការណ៍ស្ថាបត្យកម្ម-និងសុវត្ថិភាព-architecture--security-rules)
+3. [តួនាទី សិទ្ធិប្រើប្រាស់ និងច្បាប់បណ្ណាល័យ (RBAC & Library Rules)](#៣-តួនាទី-សិទ្ធិប្រើប្រាស់-និងច្បាប់បណ្ណាល័យ-rbac--library-rules)
+4. [រចនាសម្ព័ន្ធគម្រោង (Project Structure)](#៤-រចនាសម្ព័ន្ធគម្រោង-project-structure)
+5. [តារាង API Endpoints (`routes/api.php`)](#៥-តារាង-api-endpoints-routesapiphp)
+6. [របៀបដំឡើង និងដំណើរការ (Installation & Setup)](#៦-របៀបដំឡើង-និងដំណើរការ-installation--setup)
+7. [កំណត់ត្រាការអភិវឌ្ឍ (Development Changelog)](#៧-កំណត់ត្រាការអភិវឌ្ឍ-development-changelog)
+8. [ការគ្រប់គ្រង Git Branch & Push Workflow](#៨-ការគ្រប់គ្រង-git-branch--push-workflow)
+9. [សមាសភាពក្រុមអភិវឌ្ឍន៍ (Development Team)](#៩-សមាសភាពក្រុមអភិវឌ្ឍន៍-development-team)
+
+---
+
+## ១. សេចក្តីផ្តើម និងបច្ចេកវិទ្យា (Overview & Tech Stack)
+
+**CLU Library Management System (`CLU26-LMS-IT17`)** គឺជាប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យឌីជីថលពេញលេញសម្រាប់សាកលវិទ្យាល័យ ចេនឡា ដែលបំបែកជា ២ Repository ដាច់ដោយឡែកពីគ្នា (`CLU26-LMS-IT17-backend` និង `CLU26-LMS-IT17-frontend`) ដើម្បីគ្រប់គ្រងកាតាឡុកសៀវភៅ ការខ្ចី-សង ការកក់ ការគណនាប្រាក់ពិន័យស្វ័យប្រវត្តិ និងរបាយការណ៍ប្រចាំគ្រា៖
+
+| ផ្នែក (Layer) | បច្ចេកវិទ្យា (Technology) | មុខងារស្នូល (Core Purpose) |
+| :--- | :--- | :--- |
+| **Backend API** | Laravel 11 (PHP 8.3+) | RESTful API, Business Logic Services, Validation និង Audit Logging |
+| **Authentication** | Laravel Sanctum | Token-based Authentication (`Bearer <token>`) និងការការពារ API |
+| **Frontend SPA** | Vue 3 (Composition API + Vite) | Single Page Application, Vue Router Guards និង `vue-i18n` (ខ្មែរ / EN) |
+| **Database** | MySQL 8 (`clu26_lms_it17`) | ផ្ទុកទិន្នន័យ `users`, `roles`, `books`, `borrow_records`, `fines`, `audit_logs` |
+| **Environment** | Laragon / XAMPP + VS Code | Local Development Server (`127.0.0.1:8000` & `localhost:5173`) |
+
+---
+
+## ២. គោលការណ៍ស្ថាបត្យកម្ម និងសុវត្ថិភាព (Architecture & Security Rules)
+
+1. **Zero-Demo & Live MySQL Integration Policy:** លុបបំបាត់ទិន្នន័យក្លែងក្លាយ (Mock/Demo data) ចេញពី Frontend ទាំងស្រុង។ គ្រប់ទំព័រទាំងអស់ត្រូវតភ្ជាប់ទៅកាន់ Laravel API និង MySQL ពិតប្រាកដ ១០០% ដោយបង្ហាញ Loading ឬ Empty State នៅពេល Database មិនទាន់មានទិន្នន័យ។
+2. **Multi-Layer RBAC & Token-Derived Identity:** ការពារសិទ្ធិទាំងនៅ Backend (`auth:sanctum` + `CheckRole` Middleware) និង Frontend (`router.beforeEach` + API Interceptor)។ សម្រាប់ប្រតិបត្តិការរបស់និស្សិត ត្រូវទាញ `user_id` ចេញពី Sanctum Token ផ្ទាល់ ដោយហាមទទួលយក ID តាម URL Parameters។
+3. **Thin Controllers & Transactional Services:** រក្សា Controller សម្រាប់តែទទួល/ឆ្លើយតប HTTP Request ហើយដាក់ Logic សំខាន់ៗ (កាត់ស្តុក, គណនាប្រាក់ពិន័យ, កត់ត្រា `audit_logs`) នៅក្នុង `app/Services/` ក្រោម `DB::transaction()`។
+4. **Input Validation & Mass Assignment Protection:** ប្រើ Form Request Classes, លាក់ `password_hash` ក្នុង `$hidden` និងកំណត់ `$fillable` លើគ្រប់ Model។
+5. **Centralized CSS & Clean Vue 3 Separation:** ប្រមូលផ្តុំ CSS ទាំងអស់ទុកក្នុង `src/style.css` តែមួយកន្លែង (ដក `<style>` ចេញពី Views/Components) និងគាំទ្រ Responsive គ្រប់ទំហំអេក្រង់។
+
+---
+
+## ៣. តួនាទី សិទ្ធិប្រើប្រាស់ និងច្បាប់បណ្ណាល័យ (RBAC & Library Rules)
+
+### ក. តួនាទីទាំង ៣ ក្នុងប្រព័ន្ធ (`roles` table)
+* **`admin` (`role_id = 1` — អ្នកគ្រប់គ្រងប្រព័ន្ធ):**
+  * គ្រប់គ្រងគណនី និងកែប្រែ Role អ្នកប្រើប្រាស់ (`Student`, `Librarian`, `Admin`)។
+  * ត្រួតពិនិត្យកំណត់ហេតុសកម្មភាព (`Audit Logs`), សុវត្ថិភាពប្រព័ន្ធ និងការ Backup ទិន្នន័យ។
+  * កំណត់គោលការណ៍បណ្ណាល័យ (`library_settings`) និងពិនិត្យរបាយការណ៍ស្ថិតិរួម។
+* **`librarian` (`role_id = 2` — បណ្ណារក្ស):**
+  * គ្រប់គ្រងបញ្ជីសៀវភៅ CRUD (បន្ថែមសៀវភៅថ្មី, កែប្រែព័ត៌មាន, Upload គម្របសៀវភៅ)។
+  * អនុម័តការខ្ចីសៀវភៅ ទទួលសៀវភៅសងវិញ និងកែប្រែព័ត៌មានសមាជិកនិស្សិត។
+  * ទាញរបាយការណ៍ប្រចាំថ្ងៃ សប្តាហ៍ ខែ និងឆ្នាំ សម្រាប់បោះពុម្ពខ្នាត **A4**។
+* **`student` (`role_id = 3` — និស្សិត):**
+  * ស្វែងរកសៀវភៅតាមចំណងជើង អ្នកនិពន្ធ ឬ ISBN និងពិនិត្យចំនួនសៀវភៅនៅសល់ (`available_copies`)។
+  * ស្នើសុំខ្ចី/កក់សៀវភៅ តាមដានថ្ងៃកំណត់សង ប្រវត្តិខ្ចី-សង និងប្រាក់ពិន័យផ្ទាល់ខ្លួន។
+
+### ខ. ច្បាប់ និងលក្ខខណ្ឌបណ្ណាល័យ (Library Rules)
+| ច្បាប់កំណត់ (Rule) | តម្លៃ (Value) | កំណត់សម្គាល់ (Behavior) |
+| :--- | :--- | :--- |
+| រយៈពេលខ្ចីសៀវភៅលំនាំដើម | **14 ថ្ងៃ** | អាចពន្យារពេលខ្ចីបានតាមលក្ខខណ្ឌកំណត់ |
+| អត្រាផាកពិន័យយឺតយ៉ាវ | **$0.25 / ថ្ងៃ** | គណនាដោយស្វ័យប្រវត្តិនៅពេល `due_date < today` |
+| កម្រិតផ្អាកសិទ្ធិខ្ចី (Auto-Block) | ជំពាក់លើស **$5.00** | ប្រព័ន្ធនឹងរារាំងការខ្ចីថ្មី ហើយបង្ហាញសារ៖ *"ការខ្ចីរបស់អ្នកលើសកំណត់ សូមធ្វើតាមការណែនាំ សូមអរគុណ"* |
+
+---
+
+## ៤. រចនាសម្ព័ន្ធគម្រោង (Project Structure)
+
+```text
+CLU26-LMS-IT17/
+├── CLU26-LMS-IT17-backend/                  # Laravel 11 REST API
+│   ├── app/
+│   │   ├── Http/
+│   │   │   ├── Controllers/
+│   │   │   │   ├── AuthController.php           # Register, Login, Me, Logout (Sanctum)
+│   │   │   │   ├── PublicHomeController.php     # Public index & library settings API
+│   │   │   │   ├── AdminUserController.php      # Admin user & role management API
+│   │   │   │   ├── AuditLogController.php       # System audit logs API
+│   │   │   │   ├── LibrarySettingController.php # Library rules & settings API
+│   │   │   │   ├── BookManagementController.php # Staff/Admin book CRUD API
+│   │   │   │   ├── CirculationController.php    # Issue & return processing API
+│   │   │   │   └── StudentPortalController.php  # Student loans & reservations API
+│   │   │   └── Middleware/
+│   │   │       └── CheckRole.php                # RBAC & account status guard
+│   │   └── Models/
+│   │       └── User.php                         # Mapped to role_id, full_name, password_hash
+│   ├── bootstrap/
+│   │   └── app.php                              # Registered 'role' middleware alias
+│   ├── routes/
+│   │   └── api.php                              # 24 role-protected API routes
+│   └── tests/
+│       └── Feature/
+│           └── RoleMiddlewareTest.php           # Automated RBAC security tests
+│
+└── CLU26-LMS-IT17-frontend/                 # Vue 3 SPA
+    └── src/
+        ├── i18n/
+        │   ├── index.ts                         # vue-i18n setup (km / en)
+        │   └── locales/
+        │       ├── km.json                      # ភាសាខ្មែរ
+        │       └── en.json                      # English
+        ├── components/
+        │   ├── Navbar.vue                       # Logo only + Language Flag Dropdown
+        │   ├── Footer.vue                       # University contact & hours footer
+        │   └── UserMenu.vue                     # Authenticated profile dropdown
+        ├── router/
+        │   └── index.js                         # Role route guards & auto-redirection
+        ├── services/
+        │   └── api.js                           # Live fetch client + 401/403 interceptor
+        ├── stores/
+        │   └── auth.js                          # Reactive auth state & role helpers
+        ├── views/
+        │   ├── HomePage.vue                     # Full-screen Hero, Typewriter & 3D Books
+        │   ├── ServicePage.vue                  # Dynamic library services & FAQ
+        │   ├── LoginPage.vue                    # Sanctum login view
+        │   ├── RegisterPage.vue                 # Student registration view
+        │   └── PlaceholderPage.vue              # Role dashboard placeholder
+        └── style.css                            # Centralized responsive CSS

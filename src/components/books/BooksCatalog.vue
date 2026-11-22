@@ -1,30 +1,4 @@
 <script setup>
-/**
- * BooksCatalog.vue
- * ---------------------------------------------------------------------------
- * Layout រួមសម្រាប់ទំព័រ Digital Books និង Physical Books (តាម Figma)
- *   1. Hero      — Breadcrumb + Search form
- *   2. Sidebar   — Filter form (BooksFilterPanel)
- *   3. Main      — Tabs · Toolbar (count / sort / view) · Results
- *
- * ទំព័រនីមួយៗ (DigitalBooksPage / PhysicalBooksPage) គ្រាន់តែបញ្ជូន Config មក
- * (tabs, filterGroups, formatOptions)។ State ទាំងអស់នៅក្នុង useBooksCatalog។
- *
- * Results area មាន ៤ ស្ថានភាព (status):
- *   loading  → កំពុងផ្ទុក
- *   updating → "Sorry, the library system is currently updating…"  ← បច្ចុប្បន្ន
- *   empty    → គ្មានសៀវភៅត្រូវនឹងការស្វែងរក
- *   ready    → បង្ហាញ slot `results` (ទុកសម្រាប់ Book Card នៅជំហានបន្ទាប់)
- *
- * Props
- *   type           'digital' | 'physical' — ប្រើជា i18n namespace និង CSS modifier
- *   tabs           [{ key, labelKey }]
- *   filterGroups   [{ key, titleKey, options }]   (មើល BooksFilterPanel)
- *   formatOptions  [{ value, label | labelKey }]  — Select ក្នុង Search bar; ទទេ = លាក់
- *
- * Slots
- *   #results="{ items, view }"  — Card ក្នុងទម្រង់ Grid / List
- */
 import { useI18n } from 'vue-i18n'
 import BooksFilterPanel from './BooksFilterPanel.vue'
 import { BOOKS_STATUS, useBooksCatalog } from '../../composables/useBooksCatalog'
@@ -51,14 +25,12 @@ const {
   groupKeys: props.filterGroups.map((group) => group.key),
 })
 
-/* ---------- Static options ---------- */
 const SORT_OPTIONS = [
   { value: 'newest', labelKey: 'catalog.sortNewest' },
   { value: 'oldest', labelKey: 'catalog.sortOldest' },
   { value: 'title', labelKey: 'catalog.sortTitle' },
 ]
 
-/** ធ្វើទ្រង់ទ្រាយលេខតាមភាសា (1,284) */
 const formatNumber = (n) => new Intl.NumberFormat(locale.value).format(n)
 
 function selectTab(key) {
@@ -69,10 +41,9 @@ function selectTab(key) {
 
 <template>
   <main class="books-page" :class="`books-page--${type}`">
-    <!-- h1 សម្រាប់ Screen reader / SEO (Figma មិនបង្ហាញជាអក្សរធំ) -->
     <h1 class="sr-only">{{ t(`${type}.title`) }}</h1>
 
-    <!-- ================= 1. Hero: Breadcrumb + Search ================= -->
+    <!-- 1. Hero: Breadcrumb + Search -->
     <section class="books-hero">
       <div class="books-wrap">
         <nav class="books-crumbs" :aria-label="t('catalog.breadcrumb')">
@@ -96,7 +67,6 @@ function selectTab(key) {
             />
           </div>
 
-          <!-- Select ទ្រង់ទ្រាយ (Digital តែប៉ុណ្ណោះ) -->
           <select
             v-if="formatOptions.length"
             v-model="format"
@@ -119,7 +89,7 @@ function selectTab(key) {
       </div>
     </section>
 
-    <!-- ================= 2 + 3. Sidebar និង Main ================= -->
+    <!-- 2 + 3. Sidebar និង Main -->
     <div class="books-wrap books-body">
       <BooksFilterPanel
         :title="t(`${type}.filterTitle`)"
@@ -133,7 +103,7 @@ function selectTab(key) {
       />
 
       <section class="books-main" :aria-busy="status === BOOKS_STATUS.LOADING">
-        <!-- Tabs ប្រភេទឯកសារ -->
+        <!-- Tabs -->
         <div v-if="tabs.length" class="books-tabs" role="group" :aria-label="t('catalog.tabsLabel')">
           <button
             v-for="tab in tabs"
@@ -148,9 +118,8 @@ function selectTab(key) {
           </button>
         </div>
 
-        <!-- Toolbar: ចំនួនលទ្ធផល · Sort · View -->
+        <!-- Toolbar -->
         <div class="books-toolbar">
-          <!-- បង្ហាញចំនួនតែពេលមានទិន្នន័យពិត (មិនបង្ហាញលេខគំរូ) -->
           <p class="books-toolbar__count" role="status">
             <template v-if="status === BOOKS_STATUS.READY">
               {{ t('catalog.resultsCount', { from: formatNumber(rangeFrom), to: formatNumber(rangeTo), total: formatNumber(total) }) }}
@@ -197,14 +166,12 @@ function selectTab(key) {
           </div>
         </div>
 
-        <!-- ================= Results ================= -->
+        <!-- Results -->
         <div class="books-results">
-          <!-- កំពុងផ្ទុក -->
           <div v-if="status === BOOKS_STATUS.LOADING" class="books-state" role="status">
             <p class="books-state__text">{{ t('catalog.loading') }}</p>
           </div>
 
-          <!-- ប្រព័ន្ធកំពុង Update (Backend មិនទាន់រួចរាល់) -->
           <div v-else-if="status === BOOKS_STATUS.UPDATING" class="books-state" role="status">
             <span class="books-state__icon" aria-hidden="true">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -219,18 +186,73 @@ function selectTab(key) {
             <button type="button" class="books-state__btn" @click="reload">{{ t('catalog.retry') }}</button>
           </div>
 
-          <!-- គ្មានសៀវភៅត្រូវនឹងការស្វែងរក -->
           <div v-else-if="status === BOOKS_STATUS.EMPTY" class="books-state">
             <h2 class="books-state__title">{{ t('catalog.emptyTitle') }}</h2>
             <p class="books-state__text">{{ t('catalog.emptyText') }}</p>
             <button type="button" class="books-state__btn" @click="resetFilters">{{ t('catalog.resetFilters') }}</button>
           </div>
 
-          <!--
-            មានសៀវភៅ → Slot សម្រាប់ Book Card (Grid / List)
-            TODO(books-next): BookCard.vue + Pagination (មើល docs/books/BOOKS_DEV_GUIDE.md)
-          -->
-          <slot v-else name="results" :items="items" :view="view" />
+          <!-- Ready: Polished Book Cards (Grid & List) -->
+          <slot v-else name="results" :items="items" :view="view">
+            <div class="catalog-grid" :class="{ 'catalog-grid--list': view === 'list' }">
+              <article v-for="(book, idx) in items" :key="book.id" class="catalog-card">
+                <router-link :to="`/home/books/${book.id}`" class="catalog-card__cover">
+                  <img v-if="book.cover_url" :src="book.cover_url" :alt="book.title" />
+                  <div v-else class="catalog-card__art" :class="`catalog-card__art--${idx % 4}`">
+                    <span class="catalog-card__art-badge">CLU LIBRARY</span>
+                    <span class="catalog-card__art-title">{{ book.title }}</span>
+                    <span class="catalog-card__art-isbn">ISBN {{ book.isbn }}</span>
+                  </div>
+
+                  <span
+                    class="catalog-card__status"
+                    :class="book.is_available ? 'is-available' : 'is-borrowed'"
+                  >
+                    {{
+                      book.is_available
+                        ? `${t('catalog.available')} (${book.available_copies}/${book.total_copies})`
+                        : t('catalog.borrowed')
+                    }}
+                  </span>
+                </router-link>
+
+                <div class="catalog-card__body">
+                  <span v-if="book.category" class="catalog-card__cat">
+                    {{ book.category.name }}
+                  </span>
+
+                  <h3 class="catalog-card__title">
+                    <router-link :to="`/home/books/${book.id}`">{{ book.title }}</router-link>
+                  </h3>
+
+                  <p class="catalog-card__author">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span>{{ book.author }}</span>
+                  </p>
+
+                  <div class="catalog-card__meta">
+                    <span class="catalog-card__isbn">ISBN: {{ book.isbn }}</span>
+                    <span v-if="book.shelf_location" class="catalog-card__shelf">
+                      {{ book.shelf_location }}
+                    </span>
+                  </div>
+
+                  <div class="catalog-card__foot">
+                    <router-link :to="`/home/books/${book.id}`" class="catalog-card__btn">
+                      <span>{{ t('catalog.details') }}</span>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                      </svg>
+                    </router-link>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </slot>
         </div>
       </section>
     </div>

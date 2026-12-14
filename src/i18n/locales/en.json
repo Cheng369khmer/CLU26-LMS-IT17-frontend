@@ -12,7 +12,7 @@
     "register": "Register"
   },
   "home": {
-    "badge": "University Library Management System",
+    "badge": "Chenla University Library Portal",
     "welcomeLine1": "Welcome to",
     "welcomeLine2": "Chenla Library",
     "welcomeLine3": "Search, Borrow & Read Anytime",
@@ -118,7 +118,7 @@
     "loading": "Loading books catalog...",
     "updatingTitle": "Unable to Load Books",
     "updatingText": "Please check your server connection and try again.",
-    "emptyTitle": "No Books Found",
+    "emptyTitle": "Library is currently updating the books ...",
     "emptyText": "No books are available in this section yet. Try resetting your filters.",
     "retry": "Try Again",
     "details": "View Details"
@@ -165,7 +165,7 @@
   },
   "service": {
     "heroTitle": "Library Services",
-    "heroSub": "សេវាកម្មបណ្ណាល័យ",
+    "heroSub": "Library services, opening hours, borrowing policies, and FAQs",
     "heroDesc": "Everything you need to study, research, and borrow at Chenla University Library, all in one place.",
     "offerTitle": "What we offer",
     "offerSub": "Choose a service to learn more",
@@ -259,7 +259,7 @@
   },
   "categories": {
     "heroTitle": "Book Categories",
-    "heroSub": "ប្រភេទសៀវភៅ និងមុខវិជ្ជាសិក្សា",
+    "heroSub": "Categorized library resources for easy browsing",
     "heroDesc": "Explore textbooks, academic journals, and study resources organized by subject and department.",
     "searchPlaceholder": "Search categories...",
     "clearSearch": "Clear search",

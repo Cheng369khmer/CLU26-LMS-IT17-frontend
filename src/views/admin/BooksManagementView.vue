@@ -1,6 +1,7 @@
 <template>
   <main class="books-mgmt-page">
     <div class="books-mgmt-container">
+      
       <!-- Header -->
       <header class="books-mgmt-header">
         <div>
@@ -8,11 +9,11 @@
           <p class="books-mgmt-subtitle">{{ $t('booksMgmt.subtitle') }}</p>
         </div>
         <button type="button" class="btn-primary" @click="openCreateModal">
-          + {{ $t('booksMgmt.addNewBtn') }}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          {{ $t('booksMgmt.addNewBtn') }}
         </button>
       </header>
 
-      <!-- Global Feedback Banner -->
       <div
         v-if="feedback.text"
         class="alert-banner"
@@ -39,14 +40,47 @@
         <button type="button" class="btn-secondary" @click="fetchBooks(1)">
           {{ $t('booksMgmt.searchBtn') }}
         </button>
+
+        <!-- View Mode Toggle (Grid/List) -->
+        <div class="books-view" role="group" aria-label="Toggle View">
+          <button 
+            type="button" 
+            class="books-view__btn" 
+            :class="{ 'is-active': viewMode === 'grid' }" 
+            @click="viewMode = 'grid'"
+            title="Grid View"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+          </button>
+          <button 
+            type="button" 
+            class="books-view__btn" 
+            :class="{ 'is-active': viewMode === 'list' }" 
+            @click="viewMode = 'list'"
+            title="List View"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </button>
+        </div>
       </section>
 
-      <!-- Loading State -->
+      <!-- States -->
       <div v-if="loading" class="state-box">
         <p>{{ $t('booksMgmt.loading') }}</p>
       </div>
 
-      <!-- Empty State (Zero-Demo) -->
       <div v-else-if="books.length === 0" class="state-box">
         <h3>{{ $t('booksMgmt.emptyTitle') }}</h3>
         <p>{{ $t('booksMgmt.emptyDesc') }}</p>
@@ -55,60 +89,55 @@
         </button>
       </div>
 
-      <!-- Books Inventory Table -->
-      <section v-else class="books-mgmt-table-wrap">
-        <table class="mgmt-table">
-          <thead>
-            <tr>
-              <th>{{ $t('booksMgmt.colCover') }}</th>
-              <th>ISBN</th>
-              <th>{{ $t('booksMgmt.colTitle') }}</th>
-              <th>{{ $t('booksMgmt.colAuthor') }}</th>
-              <th>{{ $t('booksMgmt.colCategory') }}</th>
-              <th>{{ $t('booksMgmt.colStock') }}</th>
-              <th>{{ $t('booksMgmt.colShelf') }}</th>
-              <th>{{ $t('booksMgmt.colActions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="book in books" :key="book.id">
-              <td>
-                <img
-                  v-if="book.cover_url"
-                  :src="book.cover_url"
-                  :alt="book.title"
-                  class="mgmt-thumb"
-                />
-                <span v-else class="mgmt-thumb-empty">📘</span>
-              </td>
-              <td class="mono-text">{{ book.isbn }}</td>
-              <td>
-                <router-link :to="`/home/books/${book.id}`" class="mgmt-book-link">
-                  {{ book.title }}
-                </router-link>
-              </td>
-              <td>{{ book.author }}</td>
-              <td>{{ book.category?.name || '-' }}</td>
-              <td>
-                <span
-                  class="badge"
-                  :class="book.available_copies > 0 ? 'badge--available' : 'badge--borrowed'"
-                >
-                  {{ book.available_copies }} / {{ book.total_copies }}
+      <!-- Books Catalog Grid/List -->
+      <section v-else>
+        <div class="catalog-grid" :class="{ 'catalog-grid--list': viewMode === 'list' }">
+          <article v-for="book in books" :key="book.id" class="catalog-card">
+            
+            <div class="catalog-card__cover">
+              <span
+                class="catalog-card__status"
+                :class="book.available_copies > 0 ? 'is-available' : 'is-borrowed'"
+              >
+                {{ book.available_copies > 0 ? `${book.available_copies}/${book.total_copies} IN STOCK` : 'OUT OF STOCK' }}
+              </span>
+              <img v-if="book.cover_url" :src="book.cover_url" :alt="book.title" loading="lazy" />
+              <div v-else class="catalog-card__placeholder">
+                <span aria-hidden="true">📘</span>
+                <small>NO COVER</small>
+              </div>
+            </div>
+
+            <div class="catalog-card__body">
+              <span class="catalog-card__cat">{{ book.category?.name || 'Uncategorized' }}</span>
+              <h3 class="catalog-card__title">
+                <router-link :to="`/home/books/${book.id}`">{{ book.title }}</router-link>
+              </h3>
+              <p class="catalog-card__author">{{ book.author }}</p>
+              
+              <div class="catalog-card__meta">
+                <span class="catalog-card__isbn">ISBN: {{ book.isbn }}</span>
+                <span class="catalog-card__shelf" v-if="book.shelf_location">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  {{ book.shelf_location }}
                 </span>
-              </td>
-              <td>{{ book.shelf_location || '-' }}</td>
-              <td class="mgmt-actions-cell">
-                <button type="button" class="btn-sm btn-edit" @click="openEditModal(book)">
-                  {{ $t('booksMgmt.editBtn') }}
+              </div>
+
+              <!-- Actions -->
+              <div class="catalog-card__foot">
+                <button type="button" class="mgmt-btn-sm btn-edit" @click="openEditModal(book)" :title="$t('booksMgmt.editBtn')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  <span>{{ $t('booksMgmt.editBtn') }}</span>
                 </button>
-                <button type="button" class="btn-sm btn-delete" @click="confirmDelete(book)">
-                  {{ $t('booksMgmt.deleteBtn') }}
+                <button type="button" class="mgmt-btn-sm btn-delete" @click="confirmDelete(book)" :title="$t('booksMgmt.deleteBtn')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  <span>{{ $t('booksMgmt.deleteBtn') }}</span>
                 </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </div>
+            </div>
+
+          </article>
+        </div>
 
         <!-- Pagination -->
         <div v-if="pagination.lastPage > 1" class="mgmt-pagination">
@@ -118,26 +147,26 @@
             :disabled="pagination.currentPage <= 1"
             @click="fetchBooks(pagination.currentPage - 1)"
           >
-            ← {{ $t('booksMgmt.prev') }}
+            &larr; {{ $t('booksMgmt.prev') }}
           </button>
-          <span>{{ pagination.currentPage }} / {{ pagination.lastPage }}</span>
+          <span>Page {{ pagination.currentPage }} of {{ pagination.lastPage }}</span>
           <button
             type="button"
             class="btn-secondary"
             :disabled="pagination.currentPage >= pagination.lastPage"
             @click="fetchBooks(pagination.currentPage + 1)"
           >
-            {{ $t('booksMgmt.next') }} →
+            {{ $t('booksMgmt.next') }} &rarr;
           </button>
         </div>
       </section>
 
-      <!-- Create / Edit Book Modal -->
+      <!-- Modal Form -->
       <div v-if="showModal" class="modal-backdrop" @click.self="closeModal">
-        <div class="modal-card">
+        <div class="modal-card" role="dialog" aria-modal="true">
           <header class="modal-header">
             <h2>{{ isEditing ? $t('booksMgmt.editModalTitle') : $t('booksMgmt.createModalTitle') }}</h2>
-            <button type="button" class="modal-close" @click="closeModal">×</button>
+            <button type="button" class="modal-close" @click="closeModal" aria-label="Close">&times;</button>
           </header>
 
           <form class="modal-form" @submit.prevent="submitForm">
@@ -147,7 +176,6 @@
                 <input v-model="form.isbn" type="text" class="mgmt-input" required />
               </div>
 
-              <!-- ប្រអប់ជ្រើសរើសប្រភេទ + ប៊ូតុងបន្ថែមប្រភេទថ្មី -->
               <div class="form-group">
                 <div class="label-with-action">
                   <label>{{ $t('booksMgmt.colCategory') }} *</label>
@@ -168,7 +196,7 @@
               </div>
             </div>
 
-            <!-- ប្រអប់បញ្ចូលប្រភេទសៀវភៅថ្មីភ្លាមៗ (សម្រាប់ Admin & Librarian) -->
+            <!-- Quick Category Add -->
             <div v-if="showQuickCategory" class="quick-cat-box">
               <p class="quick-cat-title">{{ $t('booksMgmt.newCategoryTitle') }}</p>
               <div class="form-grid-2">
@@ -189,7 +217,7 @@
               <div class="quick-cat-actions">
                 <button
                   type="button"
-                  class="btn-sm btn-edit"
+                  class="mgmt-btn-sm btn-edit"
                   :disabled="savingCategory"
                   @click="saveNewCategory"
                 >
@@ -234,7 +262,7 @@
 
             <div class="form-group">
               <label>{{ $t('booksMgmt.coverImage') }}</label>
-              <input type="file" accept="image/jpeg,image/png,image/webp" @change="handleFileChange" />
+              <input type="file" class="mgmt-input" accept="image/jpeg,image/png,image/webp" @change="handleFileChange" />
               <img v-if="coverPreview" :src="coverPreview" alt="Preview" class="mgmt-cover-preview" />
             </div>
 
@@ -256,6 +284,7 @@
           </form>
         </div>
       </div>
+      
     </div>
   </main>
 </template>
@@ -267,6 +296,7 @@ import api from '../../services/api'
 
 const { t } = useI18n()
 
+const viewMode = ref('list') // ជម្រើសលំនាំដើម: list ឬ grid
 const books = ref([])
 const categories = ref([])
 const loading = ref(true)
@@ -283,14 +313,10 @@ const formError = ref('')
 const coverFile = ref(null)
 const coverPreview = ref('')
 
-// State សម្រាប់បន្ថែមប្រភេទសៀវភៅថ្មី (Quick Add Category)
 const showQuickCategory = ref(false)
 const savingCategory = ref(false)
 const categoryError = ref('')
-const newCategory = reactive({
-  name: '',
-  name_km: '',
-})
+const newCategory = reactive({ name: '', name_km: '' })
 
 const form = reactive({
   isbn: '',
@@ -430,36 +456,26 @@ async function submitForm() {
       fd.append('cover_image', coverFile.value)
     }
 
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token')
-    const baseUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
-    let url = `${baseUrl}/staff/books`
+    let path = '/staff/books'
 
     if (isEditing.value && editingId.value) {
-      url = `${baseUrl}/staff/books/${editingId.value}`
+      path = `/staff/books/${editingId.value}`
       fd.append('_method', 'PUT')
     }
 
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: fd,
-    })
-
-    const data = await response.json()
-    if (!response.ok) {
-      const firstValidation = data.errors ? Object.values(data.errors)[0]?.[0] : null
-      throw new Error(firstValidation || data.message || t('booksMgmt.saveError'))
-    }
+    // api.js ភ្ជាប់ Authorization ស្វ័យប្រវត្តិ (key: auth_token) និងគ្រប់គ្រង 401/403
+    const data = await api.post(path, fd)
 
     feedback.type = 'success'
     feedback.text = data.message || t('booksMgmt.saveSuccess')
     closeModal()
     await fetchBooks(pagination.currentPage)
+    
+    // Auto-hide success message after 3 seconds
+    setTimeout(() => { feedback.text = '' }, 3000)
   } catch (err) {
-    formError.value = err.message
+    const firstValidation = err.errors ? Object.values(err.errors)[0]?.[0] : null
+    formError.value = firstValidation || err.message
   } finally {
     submitting.value = false
   }
@@ -473,6 +489,8 @@ async function confirmDelete(book) {
     feedback.type = 'success'
     feedback.text = res.message || t('booksMgmt.deleteSuccess')
     await fetchBooks(pagination.currentPage)
+    
+    setTimeout(() => { feedback.text = '' }, 3000)
   } catch (err) {
     feedback.type = 'error'
     feedback.text = err.message || t('booksMgmt.deleteError')

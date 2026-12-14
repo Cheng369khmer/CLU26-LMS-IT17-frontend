@@ -1,15 +1,19 @@
 <template>
   <main class="books-mgmt-page">
     <div class="books-mgmt-container">
+      
       <!-- Header -->
       <header class="books-mgmt-header">
         <div>
           <h1 class="books-mgmt-title">{{ t('serviceMgmt.title') }}</h1>
           <p class="books-mgmt-subtitle">{{ t('serviceMgmt.subtitle') }}</p>
         </div>
-        <router-link to="/service" class="btn-secondary">
-          👁 {{ t('serviceMgmt.previewPublicBtn') }}
-        </router-link>
+        <div class="svc-mgmt-header-actions">
+          <router-link to="/service" class="btn-secondary" target="_blank">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            {{ t('serviceMgmt.previewPublicBtn') }}
+          </router-link>
+        </div>
       </header>
 
       <!-- Feedback Banner -->
@@ -21,42 +25,49 @@
         {{ feedback.text }}
       </div>
 
-      <!-- 3 Management Tabs -->
-      <div class="books-tabs svc-mgmt-tabs" role="tablist">
-        <button
-          type="button"
-          class="books-tab"
-          :class="{ 'is-active': activeTab === 'services' }"
-          @click="activeTab = 'services'"
-        >
-          1. {{ t('serviceMgmt.tabServices') }} ({{ services.length }})
-        </button>
-        <button
-          type="button"
-          class="books-tab"
-          :class="{ 'is-active': activeTab === 'hours' }"
-          @click="activeTab = 'hours'"
-        >
-          2. {{ t('serviceMgmt.tabHours') }}
-        </button>
-        <button
-          type="button"
-          class="books-tab"
-          :class="{ 'is-active': activeTab === 'faqs' }"
-          @click="activeTab = 'faqs'"
-        >
-          3. {{ t('serviceMgmt.tabFaqs') }} ({{ faqs.length }})
-        </button>
+      <!-- 3 Management Tabs (Underline Clean Style) -->
+      <div class="svc-mgmt-tabs-wrapper">
+        <div class="svc-mgmt-tabs" role="tablist">
+          <button
+            type="button"
+            class="svc-tab"
+            :class="{ 'is-active': activeTab === 'services' }"
+            @click="activeTab = 'services'"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            {{ t('serviceMgmt.tabServices') }}
+            <span class="svc-tab-badge">{{ services.length }}</span>
+          </button>
+          <button
+            type="button"
+            class="svc-tab"
+            :class="{ 'is-active': activeTab === 'hours' }"
+            @click="activeTab = 'hours'"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            {{ t('serviceMgmt.tabHours') }}
+          </button>
+          <button
+            type="button"
+            class="svc-tab"
+            :class="{ 'is-active': activeTab === 'faqs' }"
+            @click="activeTab = 'faqs'"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            {{ t('serviceMgmt.tabFaqs') }}
+            <span class="svc-tab-badge">{{ faqs.length }}</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Loading -->
+      <!-- Loading State -->
       <div v-if="loading" class="state-box">
         <p>{{ t('serviceMgmt.loading') }}</p>
       </div>
 
       <!-- ================= TAB 1: SERVICES CARDS CRUD ================= -->
       <section v-else-if="activeTab === 'services'">
-        <div class="books-mgmt-filters svc-mgmt-bar">
+        <div class="svc-mgmt-bar">
           <p class="svc-mgmt-hint">{{ t('serviceMgmt.servicesHint') }}</p>
           <button type="button" class="btn-primary" @click="openCreateService">
             + {{ t('serviceMgmt.addServiceBtn') }}
@@ -71,48 +82,59 @@
           </button>
         </div>
 
-        <div v-else class="books-mgmt-table-wrap">
-          <table class="mgmt-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>{{ t('serviceMgmt.colTitleKm') }}</th>
-                <th>{{ t('serviceMgmt.colTitleEn') }}</th>
-                <th>{{ t('serviceMgmt.colIcon') }}</th>
-                <th>{{ t('serviceMgmt.colLink') }}</th>
-                <th>{{ t('booksMgmt.colActions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, idx) in services" :key="item.id">
-                <td>{{ idx + 1 }}</td>
-                <td><strong>{{ item.title_km }}</strong></td>
-                <td>{{ item.title_en }}</td>
-                <td>
-                  <span class="badge" :style="{ background: item.color, color: '#fff' }">
-                    {{ item.icon }}
-                  </span>
-                </td>
-                <td class="mono-text">{{ item.link_to }}</td>
-                <td class="mgmt-actions-cell">
-                  <button type="button" class="btn-sm btn-edit" @click="openEditService(item)">
-                    {{ t('booksMgmt.editBtn') }}
-                  </button>
-                  <button type="button" class="btn-sm btn-delete" @click="removeService(item)">
-                    {{ t('booksMgmt.deleteBtn') }}
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Dynamic Service Cards Layout -->
+        <div v-else class="svc-grid">
+          <article v-for="item in services" :key="item.id" class="svc-card">
+            <div class="svc-card__header">
+              <!-- Render exact SVG icon based on DB choice -->
+              <div class="svc-card__icon" :style="{ backgroundColor: item.color || '#8a1538' }">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <template v-if="item.icon === 'book'"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" /></template>
+                  <template v-else-if="item.icon === 'monitor'"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></template>
+                  <template v-else-if="item.icon === 'users'"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></template>
+                  <template v-else-if="item.icon === 'search'"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></template>
+                  <template v-else-if="item.icon === 'printer'"><path d="M6 9V2h12v7" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></template>
+                  <template v-else><path d="m17 1 4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="m7 23-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></template>
+                </svg>
+              </div>
+              <div>
+                <h3 class="svc-card__title">{{ item.title_km }}</h3>
+                <p class="svc-card__subtitle">{{ item.title_en }}</p>
+              </div>
+            </div>
+            
+            <div class="svc-card__link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              {{ item.link_to }}
+            </div>
+
+            <div class="svc-card__actions">
+              <button type="button" class="mgmt-btn-sm btn-edit" @click="openEditService(item)" :title="t('booksMgmt.editBtn')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                <span>{{ t('booksMgmt.editBtn') }}</span>
+              </button>
+              <button type="button" class="mgmt-btn-sm btn-delete" @click="removeService(item)" :title="t('booksMgmt.deleteBtn')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <span>{{ t('booksMgmt.deleteBtn') }}</span>
+              </button>
+            </div>
+          </article>
         </div>
       </section>
 
       <!-- ================= TAB 2: OPENING HOURS & POLICIES ================= -->
-      <section v-else-if="activeTab === 'hours'" class="svc-mgmt-card">
-        <form class="modal-form" @submit.prevent="saveSettings">
-          <h2 class="svc-mgmt-section-title">{{ t('serviceMgmt.hoursSectionTitle') }}</h2>
-          <div class="form-grid-2">
+      <section v-else-if="activeTab === 'hours'">
+        <form @submit.prevent="saveSettings" class="svc-settings-layout">
+          
+          <!-- Card 1: Opening Hours -->
+          <div class="svc-settings-card">
+            <header>
+              <div class="svc-settings-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </div>
+              <h2>{{ t('serviceMgmt.hoursSectionTitle') }}</h2>
+            </header>
+            
             <div class="form-group">
               <label>{{ t('service.monFri') }} *</label>
               <input v-model="settingsForm.weekday_hours" type="text" class="mgmt-input" placeholder="7:30 AM – 8:00 PM" required />
@@ -121,9 +143,6 @@
               <label>{{ t('service.sat') }} *</label>
               <input v-model="settingsForm.saturday_hours" type="text" class="mgmt-input" placeholder="8:00 AM – 5:00 PM" required />
             </div>
-          </div>
-
-          <div class="form-grid-2">
             <div class="form-group">
               <label>{{ t('service.sun') }}</label>
               <input v-model="settingsForm.sunday_hours" type="text" class="mgmt-input" placeholder="Closed" />
@@ -134,45 +153,54 @@
             </div>
           </div>
 
-          <h2 class="svc-mgmt-section-title">{{ t('serviceMgmt.policySectionTitle') }}</h2>
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label>{{ t('serviceMgmt.loanDays') }} *</label>
-              <input v-model.number="settingsForm.loan_days" type="number" min="1" class="mgmt-input" required />
-            </div>
-            <div class="form-group">
-              <label>{{ t('serviceMgmt.renewMax') }} *</label>
-              <input v-model.number="settingsForm.renew_max" type="number" min="0" class="mgmt-input" required />
-            </div>
-          </div>
+          <!-- Card 2: Borrowing Policies -->
+          <div class="svc-settings-card">
+            <header>
+              <div class="svc-settings-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </div>
+              <h2>{{ t('serviceMgmt.policySectionTitle') }}</h2>
+            </header>
 
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label>{{ t('serviceMgmt.renewDays') }} *</label>
-              <input v-model.number="settingsForm.renew_days" type="number" min="1" class="mgmt-input" required />
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>{{ t('serviceMgmt.loanDays') }} *</label>
+                <input v-model.number="settingsForm.loan_days" type="number" min="1" class="mgmt-input" required />
+              </div>
+              <div class="form-group">
+                <label>{{ t('serviceMgmt.renewMax') }} *</label>
+                <input v-model.number="settingsForm.renew_max" type="number" min="0" class="mgmt-input" required />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>{{ t('serviceMgmt.renewDays') }} *</label>
+                <input v-model.number="settingsForm.renew_days" type="number" min="1" class="mgmt-input" required />
+              </div>
+              <div class="form-group">
+                <label>{{ t('serviceMgmt.finePerDay') }} ($) *</label>
+                <input v-model.number="settingsForm.fine_per_day" type="number" step="0.01" min="0" class="mgmt-input" required />
+              </div>
             </div>
             <div class="form-group">
-              <label>{{ t('serviceMgmt.finePerDay') }} *</label>
-              <input v-model.number="settingsForm.fine_per_day" type="number" step="0.01" min="0" class="mgmt-input" required />
+              <label>{{ t('serviceMgmt.maxUnpaidFine') }} ($) *</label>
+              <input v-model.number="settingsForm.max_unpaid_fine" type="number" step="0.01" min="0" class="mgmt-input" required />
             </div>
-          </div>
 
-          <div class="form-group">
-            <label>{{ t('serviceMgmt.maxUnpaidFine') }} *</label>
-            <input v-model.number="settingsForm.max_unpaid_fine" type="number" step="0.01" min="0" class="mgmt-input" required />
-          </div>
-
-          <div class="modal-footer">
-            <button type="submit" class="btn-primary" :disabled="savingSettings">
-              {{ savingSettings ? t('booksMgmt.savingBtn') : t('serviceMgmt.saveHoursBtn') }}
-            </button>
+            <!-- Save Button spanning full width at bottom of card 2 -->
+            <div style="margin-top: 2rem;">
+              <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;" :disabled="savingSettings">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                {{ savingSettings ? t('booksMgmt.savingBtn') : t('serviceMgmt.saveHoursBtn') }}
+              </button>
+            </div>
           </div>
         </form>
       </section>
 
       <!-- ================= TAB 3: FAQs CRUD ================= -->
       <section v-else-if="activeTab === 'faqs'">
-        <div class="books-mgmt-filters svc-mgmt-bar">
+        <div class="svc-mgmt-bar">
           <p class="svc-mgmt-hint">{{ t('serviceMgmt.faqsHint') }}</p>
           <button type="button" class="btn-primary" @click="openCreateFaq">
             + {{ t('serviceMgmt.addFaqBtn') }}
@@ -187,32 +215,26 @@
           </button>
         </div>
 
-        <div v-else class="books-mgmt-table-wrap">
-          <table class="mgmt-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>{{ t('serviceMgmt.colQuestionKm') }}</th>
-                <th>{{ t('serviceMgmt.colQuestionEn') }}</th>
-                <th>{{ t('booksMgmt.colActions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(faq, idx) in faqs" :key="faq.id">
-                <td>{{ idx + 1 }}</td>
-                <td><strong>{{ faq.question_km }}</strong></td>
-                <td>{{ faq.question_en }}</td>
-                <td class="mgmt-actions-cell">
-                  <button type="button" class="btn-sm btn-edit" @click="openEditFaq(faq)">
-                    {{ t('booksMgmt.editBtn') }}
-                  </button>
-                  <button type="button" class="btn-sm btn-delete" @click="removeFaq(faq)">
-                    {{ t('booksMgmt.deleteBtn') }}
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Modern FAQ List Cards -->
+        <div v-else class="faq-list">
+          <div v-for="(faq, index) in faqs" :key="faq.id" class="faq-card">
+            <div class="faq-card__icon">
+              {{ index + 1 }}
+            </div>
+            <div class="faq-card__content">
+              <h3 class="faq-card__q">{{ faq.question_km }}</h3>
+              <p class="faq-card__en">{{ faq.question_en }}</p>
+              <p class="faq-card__a">{{ faq.answer_km }}</p>
+            </div>
+            <div class="faq-card__actions">
+              <button type="button" class="mgmt-btn-sm btn-edit" @click="openEditFaq(faq)" :title="t('booksMgmt.editBtn')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button type="button" class="mgmt-btn-sm btn-delete" @click="removeFaq(faq)" :title="t('booksMgmt.deleteBtn')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -334,6 +356,7 @@
           </form>
         </div>
       </div>
+
     </div>
   </main>
 </template>
@@ -449,6 +472,7 @@ async function submitService() {
     feedback.type = 'success'
     feedback.text = t('serviceMgmt.savedSuccess')
     await loadAll()
+    setTimeout(() => { feedback.text = '' }, 3000)
   } catch (err) {
     modalError.value = err.message || t('serviceMgmt.saveError')
   } finally {
@@ -463,6 +487,7 @@ async function removeService(item) {
     feedback.type = 'success'
     feedback.text = t('serviceMgmt.deletedSuccess')
     await loadAll()
+    setTimeout(() => { feedback.text = '' }, 3000)
   } catch (err) {
     feedback.type = 'error'
     feedback.text = err.message
@@ -477,6 +502,7 @@ async function saveSettings() {
     feedback.type = 'success'
     feedback.text = t('serviceMgmt.savedSuccess')
     await loadAll()
+    setTimeout(() => { feedback.text = '' }, 3000)
   } catch (err) {
     feedback.type = 'error'
     feedback.text = err.message || t('serviceMgmt.saveError')
@@ -525,6 +551,7 @@ async function submitFaq() {
     feedback.type = 'success'
     feedback.text = t('serviceMgmt.savedSuccess')
     await loadAll()
+    setTimeout(() => { feedback.text = '' }, 3000)
   } catch (err) {
     modalError.value = err.message || t('serviceMgmt.saveError')
   } finally {
@@ -539,6 +566,7 @@ async function removeFaq(faq) {
     feedback.type = 'success'
     feedback.text = t('serviceMgmt.deletedSuccess')
     await loadAll()
+    setTimeout(() => { feedback.text = '' }, 3000)
   } catch (err) {
     feedback.type = 'error'
     feedback.text = err.message

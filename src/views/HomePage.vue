@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useAutoRefresh } from '../composables/useAutoRefresh'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -44,27 +45,34 @@ const categoriesList = ref([])
 const featuredBooks = ref([])
 const loading = ref(true)
 
-onMounted(async () => {
-  startTypewriter()
-  loading.value = true
+// silent = true: ការទាញស្វ័យប្រវត្តិ (រក្សាទិន្នន័យចាស់ មិនបង្ហាញ loading ហើយ throw ពេលមាន error ដើម្បីឱ្យ backoff ដំណើរការ)
+async function fetchHomeData({ silent = false } = {}) {
+  if (!silent) loading.value = true
   try {
     const apiUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
     const res = await fetch(`${apiUrl}/public/home-data`, {
       headers: { Accept: 'application/json' },
     })
-    if (res.ok) {
-      const data = await res.json()
-      if (data?.stats) stats.value = { ...stats.value, ...data.stats }
-      categoriesList.value = data?.categories || []
-      featuredBooks.value = data?.featured_books || []
-    }
-  } catch {
+    if (!res.ok) throw new Error(`Home data request failed (${res.status})`)
+
+    const data = await res.json()
+    if (data?.stats) stats.value = { ...stats.value, ...data.stats }
+    categoriesList.value = data?.categories || []
+    featuredBooks.value = data?.featured_books || []
+  } catch (err) {
+    if (silent) throw err
     categoriesList.value = []
     featuredBooks.value = []
   } finally {
-    loading.value = false
+    if (!silent) loading.value = false
   }
+}
+
+onMounted(() => {
+  startTypewriter()
+  fetchHomeData()
 })
+useAutoRefresh(fetchHomeData) // ទាញស្ថិតិ ប្រភេទ និងសៀវភៅថ្មីៗម្តងទៀតរៀងរាល់ 30 វិនាទី
 
 function handleSearch() {
   router.push({

@@ -43,10 +43,10 @@
             </span>
             <span
               class="badge"
-              :class="book.is_available ? 'badge--available' : 'badge--borrowed'"
+              :class="isAvailable ? 'badge--available' : 'badge--borrowed'"
             >
               {{
-                book.is_available
+                isAvailable
                   ? `${$t('bookDetail.available')} (${book.available_copies}/${book.total_copies})`
                   : $t('bookDetail.outOfStock')
               }}
@@ -55,7 +55,7 @@
 
           <h1 class="book-detail-title">{{ book.title }}</h1>
           <p class="book-detail-author">
-            <strong>{{ $t('bookDetail.author') }}:</strong> {{ book.author }}
+            <strong>{{ $t('bookDetail.author') }}:</strong> {{ authorText }}
           </p>
 
           <dl class="book-detail-meta">
@@ -108,13 +108,13 @@
               v-else-if="userRole === 'student'"
               type="button"
               class="btn-primary"
-              :disabled="!book.is_available || reserving"
+              :disabled="!isAvailable || reserving"
               @click="handleReserve"
             >
               {{
                 reserving
                   ? $t('bookDetail.reserving')
-                  : book.is_available
+                  : isAvailable
                     ? $t('bookDetail.reserveBook')
                     : $t('bookDetail.outOfStock')
               }}
@@ -136,11 +136,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import api from '../services/api'
 import { useAuth } from '../stores/auth'
+import { useAutoRefresh } from '../composables/useAutoRefresh'
 
 const route = useRoute()
 const router = useRouter()
@@ -155,16 +156,51 @@ const errorMessage = ref('')
 const reserving = ref(false)
 const actionFeedback = ref({ type: '', text: '' })
 
-async function fetchBookDetail() {
-  loading.value = true
-  errorMessage.value = ''
+// ស្ថានភាពអាចខ្ចីបាន ផ្អែកលើចំនួនដែលបង្ហាញ (available_copies); បើគ្មានទើបប្រើ is_available
+const isAvailable = computed(() => {
+  const b = book.value
+  if (!b) return false
+  if (b.available_copies !== null && b.available_copies !== undefined) {
+    return Number(b.available_copies) > 0
+  }
+  return Boolean(b.is_available)
+})
+
+// អ្នកនិពន្ធ: ប្រើ `author` (អត្ថបទ) បើគ្មានទើបបង្រួម `authors` (array)
+const authorText = computed(() => {
+  const b = book.value
+  if (!b) return ''
+  if (b.author) return b.author
+  if (Array.isArray(b.authors)) {
+    return b.authors.map((a) => (typeof a === 'string' ? a : a?.name)).filter(Boolean).join('; ')
+  }
+  return ''
+})
+
+// ចំនួនលើកដែលបានហៅ ប្រើដើម្បីបោះបង់ការឆ្លើយតបចាស់ (ឧ. ប្តូរសៀវភៅ ឬ poll ចាស់មកដល់យឺតក្រោយការកក់)
+let latestRequest = 0
+
+// silent = true: ការទាញស្វ័យប្រវត្តិ (រក្សាទិន្នន័យចាស់ មិនបង្ហាញ loading ឬ error ពេលបណ្ដាញរអាក់រអួល)
+async function fetchBookDetail({ silent = false } = {}) {
+  if (silent && loading.value) return // កុំ poll ពេលកំពុងផ្ទុកលើកដំបូង
+  const requestId = ++latestRequest
+  if (!silent) {
+    loading.value = true
+    errorMessage.value = ''
+  }
   try {
     const res = await api.get(`/home/books/${route.params.id}`)
+    if (requestId !== latestRequest) return
     book.value = res.data
+    errorMessage.value = ''
   } catch (err) {
+    if (requestId !== latestRequest) return
+    if (silent && err.status !== 404) throw err // ឱ្យ auto-refresh បន្ថយល្បឿន (backoff)
+    // 404 = សៀវភៅត្រូវបានលុប ឬមិនមាន → បង្ហាញទំព័រ "រកមិនឃើញ"
+    if (silent) book.value = null
     errorMessage.value = err.message || t('bookDetail.notFoundDesc')
   } finally {
-    loading.value = false
+    if (!silent && requestId === latestRequest) loading.value = false
   }
 }
 
@@ -176,7 +212,7 @@ function redirectToLogin() {
 }
 
 async function handleReserve() {
-  if (!book.value || !book.value.is_available) return
+  if (!book.value || !isAvailable.value) return
   reserving.value = true
   actionFeedback.value = { type: '', text: '' }
 
@@ -188,7 +224,8 @@ async function handleReserve() {
       type: 'success',
       text: res.message || t('bookDetail.reserveSuccess'),
     }
-    await fetchBookDetail()
+    // ធ្វើឱ្យចំនួនស្តុកថ្មី៖ ស្ងាត់ មិនបង្ហាញ spinner ហើយបរាជ័យក៏មិនប៉ះពាល់លទ្ធផលកក់
+    await fetchBookDetail({ silent: true }).catch(() => {})
   } catch (err) {
     actionFeedback.value = {
       type: 'error',
@@ -199,5 +236,15 @@ async function handleReserve() {
   }
 }
 
-onMounted(fetchBookDetail)
+// ផ្ទុកពេលចូលទំព័រ និងផ្ទុកម្ដងទៀតពេល :id ប្តូរ (component ដដែលត្រូវបានប្រើឡើងវិញ)
+watch(
+  () => route.params.id,
+  (id) => {
+    if (!id) return // កំពុងចាកចេញពី route នេះ
+    actionFeedback.value = { type: '', text: '' }
+    fetchBookDetail()
+  },
+  { immediate: true },
+)
+useAutoRefresh(fetchBookDetail) // ទាញទិន្នន័យថ្មីរៀងរាល់ 30 វិនាទី
 </script>

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuth } from '../stores/auth'
+import AdminLayout from '../components/AdminLayout.vue' // <--- Import AdminLayout ដែលបានរៀបចំរួច
 
 // ១. មុខងារកំណត់ទំព័រដើមតាម Role នីមួយៗពេល Login រួច
 function getDashboardByRole(role) {
@@ -12,13 +13,14 @@ const routes = [
   // ================= ទំព័រសាធារណៈ (Public Routes - នរណាក៏ចូលបាន) =================
   { path: "/", name: "home", component: () => import("../views/HomePage.vue"), meta: { title: "Home" } },
   { path: "/books", redirect: "/physical-books" },
-  { path: "/home/books/:id", name: "book-detail", component: () => import("../views/BookDetailPage.vue"), meta: { title: "Book Details" } }, // <--- បន្ថែមថ្មីនៅត្រង់នេះ
+  { path: "/home/books/:id", name: "book-detail", component: () => import("../views/BookDetailPage.vue"), meta: { title: "Book Details" } }, // <--- បន្ថែមថ្មី (ទំព័រលម្អិតសៀវភៅ)
   { path: "/categories", name: "categories", component: () => import("../views/CategoriesPage.vue"), meta: { title: "Categories" } },
   { path: "/physical-books", name: "physical", component: () => import("../views/PhysicalBooksPage.vue"), meta: { title: "Physical Books" } },
   { path: "/digital-books", name: "digital", component: () => import("../views/DigitalBooksPage.vue"), meta: { title: "Digital Books" } },
   { path: "/service", name: "service", component: () => import("../views/ServicePage.vue"), meta: { title: "Service" } },
   { path: "/about", name: "about", component: () => import("../views/AboutPage.vue"), meta: { title: "About" } },
   { path: "/contact", name: "contact", component: () => import("../views/ContactPage.vue"), meta: { title: "Contact Us" } },
+  
   // ================= ទំព័រសម្រាប់ភ្ញៀវមិនទាន់ Login (Guest Only) =================
   { path: "/login", name: "login", component: () => import("../views/LoginPage.vue"), meta: { title: "Sign in", hideChrome: true, guestOnly: true } },
   { path: "/register", name: "register", component: () => import("../views/RegisterPage.vue"), meta: { title: "Create account", hideChrome: true, guestOnly: true } },
@@ -26,53 +28,45 @@ const routes = [
   // ទំព័រពេលគ្មានសិទ្ធិចូលប្រើ (403 Unauthorized)
   { path: "/unauthorized", name: "unauthorized", component: () => import("../views/NotFoundPage.vue"), meta: { title: "Unauthorized" } },
 
-  // ================= ទំព័រការពារសម្រាប់ ADMIN តែប៉ុណ្ណោះ =================
+  // ================= ADMIN & LIBRARIAN PORTAL (ប្រើប្រាស់ AdminLayout រួមគ្នា) =================
   {
-    path: "/admin/users",
-    name: "admin-users",
-    component: () => import("../views/PlaceholderPage.vue"),
-    meta: { title: "គ្រប់គ្រងអ្នកប្រើប្រាស់", requiresAuth: true, roles: ["admin"] },
+    path: '/admin',
+    component: AdminLayout,
+    meta: { requiresAuth: true, hideChrome: true }, // បិទ Navbar/Footer សាធារណៈ ព្រោះ AdminLayout មាន Sidebar ខ្លួនឯងរួចហើយ
+    children: [
+      {
+        path: 'dashboard',
+        name: 'admin-dashboard',
+        component: () => import('../views/admin/AdminDashboardView.vue'),
+        meta: { title: 'ផ្ទាំងគ្រប់គ្រង Admin', roles: ['admin'] } // ត្រឹម Admin ទេទើបចូលបាន
+      },
+      {
+        path: 'books/management',
+        name: 'books-management',
+        component: () => import('../views/admin/BooksManagementView.vue'),
+        meta: { title: 'គ្រប់គ្រងសៀវភៅ', roles: ['admin', 'librarian', 'library'] }
+      },
+      {
+        path: 'services/management',
+        name: 'admin-services-management',
+        component: () => import('../views/admin/ServiceManagementView.vue'),
+        meta: { title: 'គ្រប់គ្រងទំព័រសេវាកម្ម', roles: ['admin', 'librarian', 'library'] }
+      },
+      {
+        path: 'users',
+        name: 'admin-users',
+        component: () => import('../views/PlaceholderPage.vue'),
+        meta: { title: 'គ្រប់គ្រងអ្នកប្រើប្រាស់', roles: ['admin'] }
+      }
+    ]
   },
 
-
-  // ================= ទំព័រការពាររួមសម្រាប់ ADMIN និង LIBRARIAN =================
-  {
-    path: "/admin/books/management",
-    name: "books-management",
-    component: () => import("../views/admin/BooksManagementView.vue"),
-    meta: { title: "គ្រប់គ្រងសៀវភៅ", requiresAuth: true, roles: ["admin", "librarian", "library"] },
-  },
-  {
-    path: "/librarian/books/management",
-    name: "librarian-books-management",
-    component: () => import("../views/admin/BooksManagementView.vue"),
-    meta: { title: "គ្រប់គ្រងសៀវភៅ", requiresAuth: true, roles: ["admin", "librarian", "library"] },
-  },
+  // សម្រាប់ Librarian Dashboard បំបែកដោយឡែក
   {
     path: "/librarian/dashboard",
     name: "librarian-dashboard",
     component: () => import("../views/PlaceholderPage.vue"),
     meta: { title: "ផ្ទាំងបណ្ណារក្ស", requiresAuth: true, roles: ["librarian", "library", "admin"] },
-  },
-
-  {
-    path: "/admin/dashboard",
-    name: "admin-dashboard",
-    component: () => import("../views/admin/AdminDashboardView.vue"),
-    meta: { title: "ផ្ទាំងគ្រប់គ្រង Admin", requiresAuth: true, roles: ["admin"], hideChrome: true },
-  },
-
-  {
-    path: '/admin/services/management',
-    name: 'admin-services-management',
-    component: () => import('../views/admin/ServiceManagementView.vue'),
-    meta: { title: 'គ្រប់គ្រងទំព័រសេវាកម្ម', requiresAuth: true, roles: ['admin', 'librarian', 'library'] },
-  },
-  {
-    path: '/librarian/services/management',
-    name: 'librarian-services-management',
-    component: () => import('../views/admin/ServiceManagementView.vue'),
-    meta: { title: 'គ្រប់គ្រងទំព័រសេវាកម្ម', requiresAuth: true, roles: ['admin', 'librarian', 'library'] },
   },
 
   // ================= ទំព័រការពារសម្រាប់ STUDENT =================
@@ -97,7 +91,7 @@ const routes = [
     meta: { title: p.title, requiresAuth: true },
   })),
 
-  // 404 Not Found
+  // 404 Not Found (ត្រូវនៅបាតក្រោមគេជានិច្ច)
   { path: "/:pathMatch(.*)*", name: "not-found", component: () => import("../views/NotFoundPage.vue"), meta: { title: "404" } },
 ]
 

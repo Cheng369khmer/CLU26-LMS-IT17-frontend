@@ -64,6 +64,13 @@ const routes = [
         name: 'admin-permissions',
         component: () => import('../views/admin/AdminPermissionsPage.vue'),
         meta: { title: 'ម៉ាទ្រីសសិទ្ធិ', roles: ['admin'] }
+      },
+      {
+        // របាយការណ៍ R1-R3: មើល, Export CSV, Print (Admin និង Librarian)
+        path: 'reports',
+        name: 'admin-reports',
+        component: () => import('../views/admin/AdminReportsPage.vue'),
+        meta: { title: 'របាយការណ៍', roles: ['admin', 'librarian', 'library'] }
       }
     ]
   },

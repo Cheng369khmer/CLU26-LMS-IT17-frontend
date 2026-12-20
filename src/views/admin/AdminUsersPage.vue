@@ -215,7 +215,16 @@ const firstError = (err) => Object.values(err?.errors || {})[0]?.[0] || err?.mes
 async function patchUser(user, payload, successKey) {
   busy.value = { ...busy.value, [user.id]: true }
   try {
-    await updateUser(user.id, payload)
+    // Backend (PUT) ត្រូវការ name/email/phone ជានិច្ច ដូច្នេះបញ្ជូនទិន្នន័យបច្ចុប្បន្នរបស់អ្នកប្រើជាមួយ
+    // ហើយអនុញ្ញាតឱ្យ payload (ឧ. role_id ឬ status) ជាន់ពីលើ
+    await updateUser(user.id, {
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role_id: user.role_id,
+      status: user.status,
+      ...payload,
+    })
     notify(t(successKey))
     await load({ silent: true })
     return true

@@ -20,7 +20,7 @@ const routes = [
   { path: "/service", name: "service", component: () => import("../views/ServicePage.vue"), meta: { title: "Service" } },
   { path: "/about", name: "about", component: () => import("../views/AboutPage.vue"), meta: { title: "About" } },
   { path: "/contact", name: "contact", component: () => import("../views/ContactPage.vue"), meta: { title: "Contact Us" } },
-  
+
   // ================= ទំព័រសម្រាប់ភ្ញៀវមិនទាន់ Login (Guest Only) =================
   { path: "/login", name: "login", component: () => import("../views/LoginPage.vue"), meta: { title: "Sign in", hideChrome: true, guestOnly: true } },
   { path: "/register", name: "register", component: () => import("../views/RegisterPage.vue"), meta: { title: "Create account", hideChrome: true, guestOnly: true } },
@@ -55,8 +55,15 @@ const routes = [
       {
         path: 'users',
         name: 'admin-users',
-        component: () => import('../views/PlaceholderPage.vue'),
+        component: () => import('../views/admin/AdminUsersPage.vue'),
         meta: { title: 'គ្រប់គ្រងអ្នកប្រើប្រាស់', roles: ['admin'] }
+      },
+      {
+        // ម៉ាទ្រីសសិទ្ធិ: កំណត់ថា Librarian និង Student ធ្វើអ្វីបានខ្លះ (Admin តែប៉ុណ្ណោះ)
+        path: 'permissions',
+        name: 'admin-permissions',
+        component: () => import('../views/admin/AdminPermissionsPage.vue'),
+        meta: { title: 'ម៉ាទ្រីសសិទ្ធិ', roles: ['admin'] }
       }
     ]
   },

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, h, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, h, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import api from '../services/api'
@@ -18,6 +18,8 @@ const ICONS = {
   book: ['M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z', 'M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'],
   sliders: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6'],
   users: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M22 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'],
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'M9 12l2 2 4-4'],
+  chevron: ['M6 9l6 6 6-6'],
   globe: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M3 12h18', 'M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z'],
   logout: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'M16 17l5-5-5-5', 'M21 12H9'],
   menu: ['M4 6h16', 'M4 12h16', 'M4 18h16']
@@ -39,12 +41,35 @@ const displayName = computed(() => user.value?.full_name || user.value?.name || 
 const initials = computed(() => displayName.value.trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0]).join('').toUpperCase())
 const roleLabel = computed(() => (user.value?.role === 'admin' ? 'Admin' : user.value?.role || ''))
 
+// ម៉ឺនុយធម្មតា (មិនមាន dropdown)
 const navItems = computed(() => [
   { to: '/admin/dashboard', icon: 'dashboard', label: 'Dashboard' },
   { to: '/admin/books/management', icon: 'book', label: 'Books' },
-  { to: '/admin/services/management', icon: 'sliders', label: 'Services' },
-  { to: '/admin/users', icon: 'users', label: 'Users' }
+  { to: '/admin/services/management', icon: 'sliders', label: 'Services' }
 ])
+
+// ម៉ឺនុយ Users ជា Dropdown: 1) Users  2) Permission Matrix
+const usersGroup = computed(() => ({
+  label: 'Users',
+  icon: 'users',
+  children: [
+    { to: '/admin/users', icon: 'users', label: 'Users' },
+    { to: '/admin/permissions', icon: 'shield', label: 'Permission Matrix' }
+  ]
+}))
+
+const usersGroupActive = computed(() =>
+  usersGroup.value.children.some((c) => route.path === c.to || route.path.startsWith(c.to + '/')),
+)
+const usersOpen = ref(usersGroupActive.value)
+
+// បើកដោយស្វ័យប្រវត្តិ ពេលចូលទំព័រក្នុងក្រុម Users
+watch(
+  () => route.path,
+  () => {
+    if (usersGroupActive.value) usersOpen.value = true
+  },
+)
 
 /* ================= Methods ================= */
 function setLanguage(lang) {
@@ -85,10 +110,41 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
       <nav class="adm-nav">
         <p class="adm-nav__title">MAIN MENU</p>
+
         <router-link v-for="item in navItems" :key="item.to" :to="item.to" class="adm-nav__link" @click="navOpen = false">
           <Icon :name="item.icon" />
           <span>{{ item.label }}</span>
         </router-link>
+
+        <!-- Users (Dropdown) -->
+        <div class="adm-group" :class="{ 'is-open': usersOpen }">
+          <button
+            type="button"
+            class="adm-nav__link adm-nav__parent"
+            :class="{ 'is-group-active': usersGroupActive }"
+            :aria-expanded="usersOpen"
+            aria-controls="adm-users-sub"
+            @click="usersOpen = !usersOpen"
+          >
+            <Icon :name="usersGroup.icon" />
+            <span>{{ usersGroup.label }}</span>
+            <span class="adm-chev"><Icon name="chevron" /></span>
+          </button>
+
+          <div v-show="usersOpen" id="adm-users-sub" class="adm-sub">
+            <router-link
+              v-for="child in usersGroup.children"
+              :key="child.to"
+              :to="child.to"
+              class="adm-nav__link adm-nav__sublink"
+              @click="navOpen = false"
+            >
+              <Icon :name="child.icon" />
+              <span>{{ child.label }}</span>
+            </router-link>
+          </div>
+        </div>
+
         <hr class="adm-nav__rule" />
         <router-link to="/" class="adm-nav__link">
           <Icon name="globe" />
@@ -135,7 +191,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
       <!-- ទីតាំងបង្ហាញផ្ទាំងកូនៗ (Dashboard, Books, Services...) -->
       <router-view />
-      
+
     </div>
   </div>
 </template>

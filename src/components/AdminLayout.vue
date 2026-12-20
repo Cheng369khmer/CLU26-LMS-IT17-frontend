@@ -22,7 +22,8 @@ const ICONS = {
   chevron: ['M6 9l6 6 6-6'],
   globe: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M3 12h18', 'M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z'],
   logout: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'M16 17l5-5-5-5', 'M21 12H9'],
-  menu: ['M4 6h16', 'M4 12h16', 'M4 18h16']
+  menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
+  chart: ['M3 3v18h18', 'M7 15l4-4 3 3 5-6']
 }
 
 const Icon = (props) =>
@@ -45,7 +46,8 @@ const roleLabel = computed(() => (user.value?.role === 'admin' ? 'Admin' : user.
 const navItems = computed(() => [
   { to: '/admin/dashboard', icon: 'dashboard', label: 'Dashboard' },
   { to: '/admin/books/management', icon: 'book', label: 'Books' },
-  { to: '/admin/services/management', icon: 'sliders', label: 'Services' }
+  { to: '/admin/services/management', icon: 'sliders', label: 'Services' },
+  { to: '/admin/reports', icon: 'chart', label: 'Reports' }
 ])
 
 // ម៉ឺនុយ Users ជា Dropdown: 1) Users  2) Permission Matrix

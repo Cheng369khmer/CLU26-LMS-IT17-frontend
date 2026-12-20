@@ -600,3 +600,62 @@ CLU26-LMS-IT17/
         │   ├── RegisterPage.vue                 # Student registration view
         │   └── PlaceholderPage.vue              # Role dashboard placeholder
         └── style.css                            # Centralized responsive CSS
+
+        # Chenla University Library Management System (CLU26-LMS-IT17)
+
+A comprehensive Library Management System built with Laravel 11 (REST API), Vue 3 (Composition API), and MySQL 8.
+Khmer version: [README.km.md](README.km.md)
+
+## Roles & Permissions
+
+The system enforces strict Role-Based Access Control (RBAC) across three primary roles:
+
+### 1. Student / Member
+* **Catalog Access:** Browse, search, and view available book copies in real-time.
+* **Borrow & Return:** Submit borrow requests and return borrowed books.
+* **Loan History:** Track current loans, past returns, and incurred fines.
+* **Auto-Block System:** If a student's unpaid fines exceed **$5.00**, the system automatically blocks further borrowing and displays the localized alert: *"ការខ្ចីរបស់អ្នកលើសកំណត់ សូមធ្វើតាមការណែនាំ សូមអរគុណ"* (Your borrowing limit is exceeded. Please follow the instructions. Thank you).
+
+### 2. Librarian
+* **Book Management (CRUD):** Add new books, update catalog details, and manage book categories.
+* **Circulation Processing:** Approve student borrow requests and process book returns.
+* **Member Management:** Edit student information and update membership requirements.
+* **Reporting:** Generate circulation and overdue reports filtered by Daily, Weekly, Monthly, or Yearly criteria, fully formatted for **A4 Printing**.
+
+### 3. Admin
+* **Role Management:** Upgrade or modify system roles (Student, Librarian, Admin).
+* **Audit Logs:** Track and review comprehensive system activity logs to see who performed which action and when.
+* **Security & Backup:** Manage system security policies and execute database backups.
+* **System Reports:** Access high-level analytics, overall statistics, and financial summaries.
+
+## Library Rules
+| Rule | Value |
+| ------ | ------ |
+| Default loan period | 14 days |
+| Overdue fine rate | $0.25 per day |
+| Borrowing blocked threshold | Unpaid fines > **$5.00** |
+
+# Frontend (CLU26-LMS-IT17-frontend)
+
+កាលបរិច្ឆេទ៖ 2026-12-14
+
+## អ្វីដែលបានកែប្រែ
+
+| ឯកសារ | ការកែប្រែ | ស្ថានភាព |
+|---|---|---|
+| `src/views/HomePage.vue` | Auto-refresh ៣០ វិនាទី, រក្សាទិន្នន័យចាស់ពេលមាន error | ពិនិត្យ compile ប៉ុណ្ណោះ |
+| `src/views/CategoriesPage.vue` | Auto-refresh ៣០ វិនាទី | ពិនិត្យ compile ប៉ុណ្ណោះ |
+| `src/composables/useBooksCatalog.js` | Auto-refresh កាតាឡុក, ប្រើតែតម្រងដែលបានអនុវត្ត | សាកល្បងជាមួយ API ក្លែងក្លាយ |
+
+បានពិនិត្យដោយមិនកែ៖ `BooksCatalog.vue`, `BooksFilterPanel.vue`, `router/index.js`
+
+`HomePage.vue` និង `CategoriesPage.vue` ត្រូវការ `src/composables/useAutoRefresh.js`។
+
+## Backlog
+
+- [ ] កែតំណ "មើលលម្អិត" ក្នុង `HomePage.vue` ទៅ route `book-detail` (បានណែនាំ មិនទាន់បញ្ជាក់ថាបានកែ)
+- [ ] សាកល្បង auto-refresh ក្នុង browser៖ Home, Categories, កាតាឡុក, ទំព័រលម្អិត
+- [ ] កែចំនួន "លទ្ធផល" ខុស ពេលធីកប្រភេទច្រើនជាងមួយ (`useBooksCatalog.js`)
+- [ ] ពិនិត្យថាទំព័រលម្អិតបង្ហាញ description
+- [ ] ពិនិត្យថាកាតសៀវភៅបង្ហាញឈ្មោះប្រភេទ (column ក្នុង database គឺ `name_en`)
+- [ ] ពិនិត្យទំព័រសៀវភៅឌីជីថល

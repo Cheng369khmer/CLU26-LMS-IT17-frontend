@@ -12,7 +12,7 @@
     "register": "Register"
   },
   "home": {
-    "badge": "University Library Management System",
+    "badge": "Chenla University Library Portal",
     "welcomeLine1": "Welcome to",
     "welcomeLine2": "Chenla Library",
     "welcomeLine3": "Search, Borrow & Read Anytime",
@@ -118,7 +118,7 @@
     "loading": "Loading books catalog...",
     "updatingTitle": "Unable to Load Books",
     "updatingText": "Please check your server connection and try again.",
-    "emptyTitle": "No Books Found",
+    "emptyTitle": "Library is currently updating the books ...",
     "emptyText": "No books are available in this section yet. Try resetting your filters.",
     "retry": "Try Again",
     "details": "View Details"
@@ -165,7 +165,7 @@
   },
   "service": {
     "heroTitle": "Library Services",
-    "heroSub": "សេវាកម្មបណ្ណាល័យ",
+    "heroSub": "Library services, opening hours, borrowing policies, and FAQs",
     "heroDesc": "Everything you need to study, research, and borrow at Chenla University Library, all in one place.",
     "offerTitle": "What we offer",
     "offerSub": "Choose a service to learn more",
@@ -259,7 +259,7 @@
   },
   "categories": {
     "heroTitle": "Book Categories",
-    "heroSub": "ប្រភេទសៀវភៅ និងមុខវិជ្ជាសិក្សា",
+    "heroSub": "Categorized library resources for easy browsing",
     "heroDesc": "Explore textbooks, academic journals, and study resources organized by subject and department.",
     "searchPlaceholder": "Search categories...",
     "clearSearch": "Clear search",
@@ -375,5 +375,91 @@
     "title": "Librarian Operations Desk (Librarian Dashboard)",
     "cardCirculationTitle": "Book Circulation (Issue & Return)",
     "cardCirculationDesc": "Process student book checkouts, handle returns, and track overdue items."
+  },
+  
+  "adminUsers": {
+    "sectionLabel": "User management",
+    "searchLabel": "Search users",
+    "searchPlaceholder": "Search by name, email, phone or student ID",
+    "filterByRole": "Filter by role",
+    "statusFilter": "Filter by status",
+    "allStatuses": "All statuses",
+    "add": "Add user",
+    "you": "You",
+    "never": "Never",
+    "studentId": "Student ID",
+    "roleOf": "Role of {name}",
+    "tabs": { "all": "All" },
+    "roles": {
+      "admin": "Admin",
+      "librarian": "Librarian",
+      "student": "Student"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "columns": {
+      "user": "User",
+      "role": "Role",
+      "contact": "Contact",
+      "status": "Status",
+      "lastLogin": "Last sign-in",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "form": {
+      "createTitle": "Add user",
+      "editTitle": "Edit user",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "phoneHint": "Starts with 0, 9 or 10 digits",
+      "role": "Role",
+      "status": "Status",
+      "studentId": "Student ID",
+      "password": "Password",
+      "passwordHintCreate": "At least 8 characters",
+      "passwordHintEdit": "Leave blank to keep the current password",
+      "show": "Show",
+      "hide": "Hide",
+      "selfLocked": "You can't change your own role or status.",
+      "save": "Save user",
+      "saving": "Saving…",
+      "cancel": "Cancel"
+    },
+    "confirm": {
+      "role": "Change {name}'s role to {role}? They will be signed out and must log in again.",
+      "deactivate": "Deactivate {name}? They will be signed out immediately.",
+      "activate": "Activate {name} again?"
+    },
+    "toast": {
+      "created": "User added",
+      "updated": "User saved",
+      "roleChanged": "Role changed",
+      "activated": "Account activated",
+      "deactivated": "Account deactivated",
+      "needStudentId": "Enter a student ID to make this user a student."
+    },
+    "error": {
+      "load": "Couldn't load users",
+      "retry": "Try again"
+    },
+    "empty": {
+      "title": "No users match these filters",
+      "hint": "Try a different search or clear the filters.",
+      "clear": "Clear filters",
+      "none": "No users yet"
+    },
+    "pagination": {
+      "showing": "Showing {from}–{to} of {total}",
+      "prev": "Previous",
+      "next": "Next"
+    }
   }
+
 }

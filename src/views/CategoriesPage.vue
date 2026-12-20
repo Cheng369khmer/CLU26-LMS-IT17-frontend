@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import api from '../services/api'
+import { useAutoRefresh } from '../composables/useAutoRefresh'
 
 const { t, locale } = useI18n()
 
@@ -14,18 +15,23 @@ const viewMode = ref('grid')
 
 const ACCENT_COLORS = ['#8a1538', '#1e3a5f', '#0f766e', '#6d28d9', '#b45309', '#0369a1']
 
-async function fetchCategories() {
-  loading.value = true
-  hasError.value = false
+// silent = true: ការទាញស្វ័យប្រវត្តិ (រក្សាទិន្នន័យចាស់ មិនបង្ហាញ loading ហើយ throw ពេលមាន error ដើម្បីឱ្យ backoff ដំណើរការ)
+async function fetchCategories({ silent = false } = {}) {
+  if (!silent) {
+    loading.value = true
+    hasError.value = false
+  }
   try {
     const res = await api.get('/categories')
     const list = res?.categories || res?.data || []
     rawCategories.value = Array.isArray(list) ? list : []
-  } catch {
+    hasError.value = false
+  } catch (err) {
+    if (silent) throw err
     hasError.value = true
     rawCategories.value = []
   } finally {
-    loading.value = false
+    if (!silent) loading.value = false
   }
 }
 
@@ -67,7 +73,8 @@ const totalBooksInCategories = computed(() =>
   rawCategories.value.reduce((sum, c) => sum + Number(c.books_count || 0), 0)
 )
 
-onMounted(fetchCategories)
+onMounted(() => fetchCategories())
+useAutoRefresh(fetchCategories) // ធ្វើឱ្យចំនួនសៀវភៅក្នុងប្រភេទនីមួយៗថ្មីរៀងរាល់ 30 វិនាទី
 </script>
 
 <template>

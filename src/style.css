@@ -3756,3 +3756,498 @@ button.adm-nav__parent.is-group-active {
 @media (prefers-reduced-motion: reduce) {
   .adm-nav__parent .adm-chev { transition: none; }
 }
+
+
+
+
+/* ==========================================================================
+   Librarian Portal Styles (src/styles/librarian.css)
+   Scoped to .lib-* so it stays separate from global style.css & .adm-*
+   ========================================================================== */
+
+.lib {
+  --lib-maroon: #8a1538;
+  --lib-maroon-dark: #730f2e;
+  --lib-tint: #fbe9ef;
+  --lib-ink: #15263f;
+  --lib-muted: #5b6b82;
+  --lib-line: #e4e8ee;
+  --lib-bg: #f5f7fa;
+  --lib-surface: #ffffff;
+  --lib-ok: #1f7a4d;
+  --lib-ok-bg: #e5f4ec;
+
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--lib-bg);
+  color: var(--lib-ink);
+  font-family: 'Kantumruy Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.lib,
+.lib * {
+  box-sizing: border-box;
+}
+
+/* Sidebar */
+.lib-side {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1rem;
+  background: var(--lib-maroon);
+  color: #ffffff;
+  overflow-y: auto;
+}
+
+.lib-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.35rem 0.65rem;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.lib-brand strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.lib-brand small {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.lib-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lib-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.93rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lib-nav__link:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.lib-nav__link.router-link-active,
+.lib-nav__link.is-active {
+  background: #ffffff;
+  color: var(--lib-maroon);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+/* Main & Topbar */
+.lib-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lib-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.75rem;
+  background: var(--lib-surface);
+  border-bottom: 1px solid var(--lib-line);
+}
+
+.lib-top__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--lib-tint);
+  color: var(--lib-maroon);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.25rem;
+}
+
+.lib-top__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--lib-ink);
+}
+
+.lib-top__sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--lib-muted);
+}
+
+/* Content */
+.lib-content {
+  width: 100%;
+  max-width: 1240px;
+  padding: 1.5rem 1.75rem 2.5rem;
+}
+
+.lib-welcome {
+  margin: 0 0 1.25rem;
+  font-size: 0.95rem;
+  color: var(--lib-muted);
+}
+
+.lib-welcome strong {
+  color: var(--lib-ink);
+}
+
+/* KPI Grid (4 cards equal height) */
+.lib-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.lib-stat {
+  background: var(--lib-surface);
+  border: 1px solid var(--lib-line);
+  border-radius: 14px;
+  padding: 1.15rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.lib-stat__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--lib-muted);
+}
+
+.lib-stat__value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--lib-maroon);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Operations Grid (balanced 2-column layout instead of orphan card) */
+.lib-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.lib-panel {
+  background: var(--lib-surface);
+  border: 1px solid var(--lib-line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.lib-panel__head {
+  padding: 1rem 1.35rem;
+  border-bottom: 1px solid var(--lib-line);
+}
+
+.lib-panel__head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.lib-panel__head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  color: var(--lib-muted);
+}
+
+.lib-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 1.15rem 1.35rem;
+}
+
+.lib-action {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--lib-line);
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lib-action:hover {
+  border-color: var(--lib-maroon);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -12px rgba(138, 21, 56, 0.25);
+}
+
+.lib-action__icon {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--lib-tint);
+  color: var(--lib-maroon);
+  font-size: 1.15rem;
+}
+
+.lib-action__body strong {
+  display: block;
+  font-size: 0.94rem;
+  line-height: 1.35;
+}
+
+.lib-action__body span {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--lib-muted);
+}
+
+.lib-status-body {
+  padding: 1.15rem 1.35rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.lib-pill {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: var(--lib-ok-bg);
+  color: var(--lib-ok);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.lib-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (max-width: 1100px) {
+  .lib-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lib-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .lib { grid-template-columns: minmax(0, 1fr); }
+  .lib-side { position: static; height: auto; }
+  .lib-actions { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .lib-stats { grid-template-columns: 1fr; }
+  .lib-content, .lib-top { padding-left: 1rem; padding-right: 1rem; }
+}
+
+/* ---------- Librarian Layout Components For Drop-down Menus Management Roles ---------- */
+.lib-top__left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.lib-top__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lib-lang {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--lib-bg);
+  border: 1px solid var(--lib-line);
+  border-radius: 10px;
+}
+
+.lib-lang button {
+  padding: 0.25rem 0.7rem;
+  background: transparent;
+  color: var(--lib-muted);
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lib-lang button.is-on {
+  background: var(--lib-maroon);
+  color: #ffffff;
+}
+
+.lib-me {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: auto;
+  padding: 0.6rem;
+  background: #ffffff;
+  color: var(--lib-ink);
+  border-radius: 14px;
+}
+
+.lib-me__avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--lib-maroon);
+  color: #ffffff;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.lib-me__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.lib-me__text strong {
+  font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-me__text small {
+  color: var(--lib-muted);
+  font-size: 0.75rem;
+}
+
+.lib-iconbtn {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  color: var(--lib-maroon);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.lib-iconbtn:hover {
+  background: var(--lib-tint);
+}
+
+.lib-burger,
+.lib-scrim {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .lib-burger {
+    display: inline-grid;
+  }
+
+  .lib-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: 272px;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .is-nav-open .lib-side {
+    transform: none;
+  }
+
+  .is-nav-open .lib-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    background: rgba(21, 38, 63, 0.45);
+  }
+}
+
+/* ===== Librarian Reports ===== */
+.rp { display: flex; flex-direction: column; gap: 24px; padding: 32px; color: #15263f; }
+.rp * { box-sizing: border-box; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.rp h2, .rp p, .rp dl, .rp dd, .rp ol { margin: 0; padding: 0; }
+.rp h2 { font-size: 16px; }
+.rp button, .rp input { font: inherit; font-size: 13px; color: #15263f; background: #fff; border: 1px solid #d5dbe5; border-radius: 6px; padding: 8px 14px; }
+.rp button { cursor: pointer; }
+.rp button:disabled { opacity: 0.5; cursor: default; }
+.rp-note { color: #8a5a06; background: #fcf0d8; padding: 8px 14px; border-radius: 8px; font-size: 13px; }
+.rp-empty { color: #4a5568; font-size: 13px; }
+.rp-bar, .rp-pills, .rp-dates, .rp-export { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rp-export { margin-left: auto; gap: 12px; }
+.rp .rp-export button { padding: 10px 20px; font-size: 14px; }
+.rp-seg { display: flex; gap: 4px; padding: 4px; background: #fff; border: 1px solid #d5dbe5; border-radius: 8px; }
+.rp .rp-seg button { border: 0; }
+.rp .rp-pills button { border-radius: 99px; padding: 8px 16px; }
+.rp button.on { background: #15263f; border-color: #15263f; color: #fff; }
+.rp-row { display: flex; flex-wrap: wrap; gap: 24px; }
+.rp-card { flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #fff; border: 1px solid #e4e8ee; border-radius: 8px; }
+.rp-trend { flex: 999 1 460px; }
+.rp-summary { flex: 1 1 300px; }
+.rp header, .rp li, .rp dl div, .rp .rp-stock p { display: flex; justify-content: space-between; gap: 12px; }
+.rp header span, .rp small, .rp dt { color: #4a5568; font-size: 12px; }
+.rp i { display: inline-block; width: 8px; height: 8px; margin: 0 5px 0 12px; background: #15263f; }
+.rp-chart { display: flex; height: 230px; overflow-x: auto; }
+.rp-day { flex: 1; min-width: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rp-bars { flex: 1; width: 100%; display: flex; justify-content: center; align-items: flex-end; gap: 4px; }
+.rp .rp-bars b { width: 18px; max-width: 40%; background: #15263f; border-radius: 3px; }
+.rp i.alt, .rp .rp-bars b.alt { background: #c7cfdb; }
+.rp dl { display: flex; flex-direction: column; gap: 14px; }
+.rp dt, .rp dd { font-size: 13px; }
+.rp dd { font-weight: 600; }
+.rp ol { display: flex; flex-direction: column; gap: 12px; padding-left: 18px; font-size: 13px; }
+.rp li { display: list-item; }
+.rp li strong { float: right; }
+.rp-stock { font-size: 13px; }
+.rp .rp-stock div { height: 8px; margin-top: 4px; background: #e5e9f0; border-radius: 4px; }
+.rp .rp-stock b { display: block; height: 100%; background: #15263f; border-radius: 4px; }
+@media (max-width: 560px) { .rp { padding: 16px; } .rp-export { margin-left: 0; } }
+@media print {
+  .adm-side, .adm-top, .rp-noprint { display: none !important; }
+  .adm { display: block; }
+}

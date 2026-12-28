@@ -273,7 +273,7 @@
     "summaryCats": "{count} categories",
     "summaryBooks": "{count} total books",
     "bookCount": "{count} books",
-    "browseCategory": "Browse books",
+    "browseCategory": "Browse Books in This Subject",
     "emptyTitle": "No Categories Available Yet",
     "emptyText": "Categories added by Admin or Librarian will appear here automatically.",
     "errorTitle": "Unable to Load Categories",
@@ -371,12 +371,6 @@
     "closeMenu": "Close menu",
     "language": "Language"
   },
-  "librarianDash": {
-    "title": "Librarian Operations Desk (Librarian Dashboard)",
-    "cardCirculationTitle": "Book Circulation (Issue & Return)",
-    "cardCirculationDesc": "Process student book checkouts, handle returns, and track overdue items."
-  },
-  
   "adminUsers": {
     "sectionLabel": "User management",
     "searchLabel": "Search users",
@@ -460,6 +454,65 @@
       "prev": "Previous",
       "next": "Next"
     }
+  },
+  "librarianReports": {
+    "today": "Today",
+    "week": "7 days",
+    "month": "This month",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "pdf": "Export PDF",
+    "excel": "Export Excel",
+    "borrow": "Borrow & Return",
+    "popular": "Popular Books",
+    "students": "Active Students",
+    "fines": "Fines",
+    "stock": "Stock",
+    "trend": "Borrow & Return Trend",
+    "borrowed": "Borrowed",
+    "returned": "Returned",
+    "summary": "Summary",
+    "totalOut": "Total borrowed",
+    "totalIn": "Total returned",
+    "duration": "Avg. loan duration",
+    "rate": "Return rate",
+    "collected": "Fines collected",
+    "loans": "loans",
+    "stockTitle": "Stock by Category",
+    "days": "days",
+    "loading": "Loading…",
+    "error": "Could not load the report.",
+    "retry": "Try again",
+    "empty": "No data for this period.",
+    "pickDates": "Choose a start and end date."
+  },
+  "librarianDash": {
+    "nav": {"dashboard": "Dashboard", "books": "Books", "taxonomies": "Categories & authors", "students": "Students", "circulation": "Borrow & return", "fines": "Overdue & fines", "reports": "Reports", "digital": "Digital books", "services": "Services", "public": "Public website"},
+    "badge": "Librarian Desk",
+    "title": "Librarian Operations Desk",
+    "subtitle": "Daily catalog, circulation, and member desk overview",
+    "welcome": "Welcome",
+    "breadcrumb": "Librarian",
+    "brandSub": "Library Staff Portal",
+    "statTitles": "Total Book Titles",
+    "statAvailable": "Available Copies in Stock",
+    "statCategories": "Book Categories",
+    "statServices": "Active Services / FAQs",
+    "quickTitle": "Quick operations",
+    "quickSub": "Jump straight to the desk task you need.",
+    "cardBooksTitle": "Books & Categories Management (CRUD)",
+    "cardBooksDesc": "Add new books, create categories, edit metadata, upload covers, and manage stock in MySQL.",
+    "cardServicesTitle": "Service Page Management (Dynamic CRUD)",
+    "cardServicesDesc": "Add, edit, and delete service cards, opening hours, borrowing policies, and FAQs.",
+    "cardCirculationTitle": "Book Circulation (Issue & Return)",
+    "cardCirculationDesc": "Process student book checkouts, handle returns, and track overdue items.",
+    "cardPublicTitle": "Preview Public Portal",
+    "cardPublicDesc": "Verify how books, categories, and services appear to students and visitors.",
+    "statusTitle": "Desk status",
+    "statusLive": "Live",
+    "statusHint": "Figures come straight from the library database.",
+    "openDesk": "Open"
   }
 
 }

@@ -2,15 +2,20 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuth } from '../stores/auth'
 import AdminLayout from '../components/AdminLayout.vue'
 
-// ១. មុខងារកំណត់ទំព័រដើមតាម Role នីមួយៗពេល Login រួច
-function getDashboardByRole(role) {
-  if (role === 'admin') return '/admin/dashboard'
-  if (role === 'librarian' || role === 'library') return '/librarian/dashboard'
-  return '/student/dashboard'
+const ROLE_DASHBOARDS = {
+  admin: '/admin/dashboard',
+  librarian: '/librarian/dashboard',
+  library: '/librarian/dashboard',
 }
 
+function getDashboardByRole(role) {
+  return ROLE_DASHBOARDS[role] ?? '/student/dashboard'
+}
+
+const placeholderPage = () => import('../views/PlaceholderPage.vue')
+
 const routes = [
-  // ================= ទំព័រសាធារណៈ (Public Routes - នរណាក៏ចូលបាន) =================
+  // Public Routes
   { path: '/', name: 'home', component: () => import('../views/HomePage.vue'), meta: { title: 'Home' } },
   { path: '/books', redirect: '/physical-books' },
   { path: '/home/books/:id', name: 'book-detail', component: () => import('../views/BookDetailPage.vue'), meta: { title: 'Book Details' } },
@@ -21,123 +26,61 @@ const routes = [
   { path: '/about', name: 'about', component: () => import('../views/AboutPage.vue'), meta: { title: 'About' } },
   { path: '/contact', name: 'contact', component: () => import('../views/ContactPage.vue'), meta: { title: 'Contact Us' } },
 
-  // ================= ទំព័រសម្រាប់ភ្ញៀវមិនទាន់ Login (Guest Only) =================
+  // Guest Only
   { path: '/login', name: 'login', component: () => import('../views/LoginPage.vue'), meta: { title: 'Sign in', hideChrome: true, guestOnly: true } },
   { path: '/register', name: 'register', component: () => import('../views/RegisterPage.vue'), meta: { title: 'Create account', hideChrome: true, guestOnly: true } },
-
-  // ទំព័រពេលគ្មានសិទ្ធិចូលប្រើ (403 Unauthorized)
   { path: '/unauthorized', name: 'unauthorized', component: () => import('../views/NotFoundPage.vue'), meta: { title: 'Unauthorized' } },
 
-  // ================= ADMIN & LIBRARIAN PORTAL (ប្រើប្រាស់ AdminLayout រួមគ្នា) =================
+  // ADMIN PORTAL
   {
     path: '/admin',
     component: AdminLayout,
-    meta: { requiresAuth: true, hideChrome: true },
+    meta: { requiresAuth: true, hideChrome: true, roles: ['admin'] },
     children: [
       { path: '', redirect: '/admin/dashboard' },
-      {
-        path: 'dashboard',
-        name: 'admin-dashboard',
-        component: () => import('../views/admin/AdminDashboardView.vue'),
-        meta: { title: 'ផ្ទាំងគ្រប់គ្រង Admin', roles: ['admin'] },
-      },
-      {
-        path: 'books/management',
-        name: 'books-management',
-        component: () => import('../views/admin/BooksManagementView.vue'),
-        meta: { title: 'គ្រប់គ្រងសៀវភៅ', roles: ['admin', 'librarian', 'library'] },
-      },
-      {
-        path: 'services/management',
-        name: 'admin-services-management',
-        component: () => import('../views/admin/ServiceManagementView.vue'),
-        meta: { title: 'គ្រប់គ្រងទំព័រសេវាកម្ម', roles: ['admin', 'librarian', 'library'] },
-      },
-      {
-        path: 'users',
-        name: 'admin-users',
-        component: () => import('../views/admin/AdminUsersPage.vue'),
-        meta: { title: 'គ្រប់គ្រងអ្នកប្រើប្រាស់', roles: ['admin'] },
-      },
-      {
-        path: 'permissions',
-        name: 'admin-permissions',
-        component: () => import('../views/admin/AdminPermissionsPage.vue'),
-        meta: { title: 'ម៉ាទ្រីសសិទ្ធិ', roles: ['admin'] },
-      },
-      {
-        path: 'reports',
-        name: 'admin-reports',
-        component: () => import('../views/admin/ReportsView.vue'),
-        meta: { title: 'របាយការណ៍', roles: ['admin', 'librarian', 'library'] },
-      },
-      {
-        path: 'reports/borrowing',
-        name: 'admin-borrowing',
-        component: () => import('../views/admin/LoanReport.vue'),
-        meta: { title: 'Borrowing report', roles: ['admin', 'librarian', 'library'] },
-      },
-      {
-        path: 'reports/returns',
-        name: 'admin-returns',
-        component: () => import('../views/admin/LoanReport.vue'),
-        meta: { title: 'Return report', roles: ['admin', 'librarian', 'library'] },
-      },
-      {
-        path: 'reports/payments',
-        name: 'admin-payments',
-        component: () => import('../views/librarian/FinesView.vue'),
-        props: { initial: 'paid' },
-        meta: { title: 'Payment report', roles: ['admin', 'librarian', 'library'] },
-      },
-      {
-        path: 'reports/overdue',
-        name: 'admin-overdue',
-        component: () => import('../views/librarian/OverdueView.vue'),
-        meta: { title: 'Overdue & fines report', roles: ['admin', 'librarian', 'library'] },
-      },
-      {
-        path: 'audit-logs',
-        name: 'admin-audit-logs',
-        component: () => import('../views/admin/AdminExtraView.vue'),
-        meta: { title: 'Audit Log', roles: ['admin'] },
-      },
-      {
-        path: 'login-history',
-        name: 'admin-login-history',
-        component: () => import('../views/admin/AdminExtraView.vue'),
-        meta: { title: 'Login History', roles: ['admin'] },
-      },
-      {
-        path: 'settings',
-        name: 'admin-settings',
-        component: () => import('../views/admin/AdminExtraView.vue'),
-        meta: { title: 'System Settings', roles: ['admin'] },
-      },
-      {
-        path: 'backup',
-        name: 'admin-backup',
-        component: () => import('../views/admin/AdminExtraView.vue'),
-        meta: { title: 'Backup / Restore', roles: ['admin'] },
-      },
-      {
-        path: 'announcements',
-        name: 'admin-announcements',
-        component: () => import('../views/admin/AdminExtraView.vue'),
-        meta: { title: 'Announcements', roles: ['admin'] },
-      },
+      { path: 'dashboard', name: 'admin-dashboard', component: () => import('../views/admin/AdminDashboardView.vue'), meta: { title: 'ផ្ទាំងគ្រប់គ្រង Admin' } },
+      { path: 'books/management', name: 'books-management', component: () => import('../views/admin/BooksManagementView.vue'), meta: { title: 'គ្រប់គ្រងសៀវភៅ', roles: ['admin', 'librarian', 'library'] } },
+      { path: 'services/management', name: 'admin-services-management', component: () => import('../views/admin/ServiceManagementView.vue'), meta: { title: 'គ្រប់គ្រងទំព័រសេវាកម្ម', roles: ['admin', 'librarian', 'library'] } },
+      { path: 'users', name: 'admin-users', component: () => import('../views/admin/AdminUsersPage.vue'), meta: { title: 'គ្រប់គ្រងអ្នកប្រើប្រាស់' } },
+      { path: 'permissions', name: 'admin-permissions', component: () => import('../views/admin/AdminPermissionsPage.vue'), meta: { title: 'ម៉ាទ្រីសសិទ្ធិ' } },
+      { path: 'reports', name: 'admin-reports', component: () => import('../views/admin/ReportsView.vue'), meta: { title: 'របាយការណ៍', roles: ['admin', 'librarian', 'library'] } },
+      { path: 'reports/borrowing', name: 'admin-borrowing', component: () => import('../views/admin/LoanReport.vue'), meta: { title: 'Borrowing report' } },
+      { path: 'reports/returns', name: 'admin-returns', component: () => import('../views/admin/LoanReport.vue'), meta: { title: 'Return report' } },
+      { path: 'reports/payments', name: 'admin-payments', component: () => import('../views/librarian/FinesView.vue'), props: { initial: 'paid' }, meta: { title: 'Payment report' } },
+      { path: 'reports/overdue', name: 'admin-overdue', component: () => import('../views/librarian/OverdueView.vue'), meta: { title: 'Overdue & fines report' } },
+      { path: 'audit-logs', name: 'admin-audit-logs', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'Audit Log' } },
+      { path: 'login-history', name: 'admin-login-history', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'Login History' } },
+      { path: 'settings', name: 'admin-settings', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'System Settings' } },
+      { path: 'backup', name: 'admin-backup', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'Backup / Restore' } },
+      { path: 'announcements', name: 'admin-announcements', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'Announcements' } },
     ],
   },
 
-  // សម្រាប់ Librarian Dashboard បំបែកដោយឡែក
+  // LIBRARIAN PORTAL
   {
-    path: '/librarian/dashboard',
-    name: 'librarian-dashboard',
-    component: () => import('../views/PlaceholderPage.vue'),
-    meta: { title: 'ផ្ទាំងបណ្ណារក្ស', requiresAuth: true, roles: ['librarian', 'library', 'admin'] },
+    path: '/librarian',
+    component: AdminLayout,
+    meta: { requiresAuth: true, hideChrome: true, roles: ['librarian', 'library', 'admin'] },
+    children: [
+      { path: '', redirect: '/librarian/dashboard' },
+      { path: 'dashboard', name: 'librarian-dashboard', component: () => import('../views/librarian/LibrarianDashboardView.vue'), meta: { title: 'ផ្ទាំងបណ្ណារក្ស' } },
+      { path: 'books', name: 'librarian-books', component: () => import('../views/admin/BooksManagementView.vue'), meta: { title: 'គ្រប់គ្រងសៀវភៅ' } },
+      { path: 'books/management', redirect: '/librarian/books' },
+      { path: 'services/management', name: 'librarian-services', component: () => import('../views/admin/ServiceManagementView.vue'), meta: { title: 'គ្រប់គ្រងទំព័រសេវាកម្ម' } },
+      { path: 'taxonomies', name: 'librarian-taxonomies', component: () => import('../views/librarian/TaxonomiesView.vue'), meta: { title: 'ប្រភេទ និងអ្នកនិពន្ធ' } },
+      { path: 'students', name: 'librarian-students', component: () => import('../views/librarian/StudentsView.vue'), meta: { title: 'និស្សិត' } },
+      { path: 'circulation', name: 'librarian-circulation', component: () => import('../views/librarian/CirculationView.vue'), meta: { title: 'Circulation' } },
+      { path: 'fines', name: 'librarian-fines', component: () => import('../views/librarian/FinesView.vue'), meta: { title: 'ហួសកំណត់ និងពិន័យ' } },
+      { path: 'reports', name: 'librarian-reports', component: () => import('../views/admin/ReportsView.vue'), meta: { title: 'របាយការណ៍' } },
+      { path: 'reports/borrowing', name: 'librarian-borrowing', component: () => import('../views/admin/LoanReport.vue'), meta: { title: 'Borrowing report' } },
+      { path: 'reports/returns', name: 'librarian-returns', component: () => import('../views/admin/LoanReport.vue'), meta: { title: 'Return report' } },
+      { path: 'reports/payments', name: 'librarian-payments', component: () => import('../views/librarian/FinesView.vue'), props: { initial: 'paid' }, meta: { title: 'Payment report' } },
+      { path: 'reports/overdue', name: 'librarian-overdue', component: () => import('../views/librarian/OverdueView.vue'), meta: { title: 'Overdue & fines report' } },
+      { path: 'digital-books', name: 'librarian-digital-books', component: () => import('../views/librarian/DigitalBooksView.vue'), meta: { title: 'សៀវភៅឌីជីថល' } },
+    ],
   },
 
-  // ================= ទំព័រការពារសម្រាប់ STUDENT =================
+  // STUDENT
   {
     path: '/student/dashboard',
     name: 'student-dashboard',
@@ -145,11 +88,11 @@ const routes = [
     meta: { title: 'ផ្ទាំងនិស្សិត', requiresAuth: true, roles: ['student'] },
   },
 
-  // ================= ទំព័រទូទៅដែលត្រូវការ Login (គ្រប់ Role ចូលបាន) =================
+  // Common Auth Routes
   {
     path: '/dashboard',
     name: 'dashboard',
-    component: () => import('../views/PlaceholderPage.vue'),
+    component: placeholderPage,
     meta: { title: 'ផ្ទាំងគ្រប់គ្រង', requiresAuth: true },
   },
   ...['reservations', 'my-reports', 'my-books', 'account'].map((name) => ({
@@ -159,7 +102,6 @@ const routes = [
     meta: { title: name, requiresAuth: true, roles: ['student'] },
   })),
 
-  // 404 Not Found (ត្រូវនៅបាតក្រោមគេជានិច្ច)
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundPage.vue'), meta: { title: '404' } },
 ]
 
@@ -173,28 +115,22 @@ const router = createRouter({
   },
 })
 
-// ================= Navigation Guard ការពារគ្រប់ Route =================
 router.beforeEach((to) => {
   const { isLoggedIn, user } = useAuth()
   const userRole = user.value?.role
 
-  // ១. បើមិនទាន់ Login តែចង់ចូលទំព័រការពារ -> រុញទៅ /login
   if (to.meta.requiresAuth && !isLoggedIn.value) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
-
-  // ២. បើ Login រួចហើយ តែចូល /login ឬ /register -> រុញទៅ Dashboard តាម Role របស់គេ
   if (to.meta.guestOnly && isLoggedIn.value) {
     return getDashboardByRole(userRole)
   }
-
-  // ៣. បើចូល /dashboard ទូទៅ -> រុញទៅ Dashboard តាម Role ស្វ័យប្រវត្តិ
   if (to.path === '/dashboard' && isLoggedIn.value) {
     return getDashboardByRole(userRole)
   }
 
-  // ៤. ពិនិត្យសិទ្ធិ Role (ឧ. Student លួចវាយ URL /admin/dashboard -> រុញទៅ /unauthorized)
-  if (to.meta.roles && !to.meta.roles.includes(userRole)) {
+  const allowedRoles = to.matched.find((r) => r.meta?.roles)?.meta?.roles
+  if (allowedRoles && !allowedRoles.includes(userRole)) {
     return { name: 'unauthorized' }
   }
 })

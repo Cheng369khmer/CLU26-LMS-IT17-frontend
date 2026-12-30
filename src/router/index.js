@@ -14,7 +14,6 @@ function getDashboardByRole(role) {
 
 const placeholderPage = () => import('../views/PlaceholderPage.vue')
 
-
 const routes = [
   // Public Routes
   { path: '/', name: 'home', component: () => import('../views/HomePage.vue'), meta: { title: 'Home' } },
@@ -32,7 +31,7 @@ const routes = [
   { path: '/register', name: 'register', component: () => import('../views/RegisterPage.vue'), meta: { title: 'Create account', hideChrome: true, guestOnly: true } },
   { path: '/unauthorized', name: 'unauthorized', component: () => import('../views/NotFoundPage.vue'), meta: { title: 'Unauthorized' } },
 
-    // ADMIN PORTAL
+  // ADMIN PORTAL
   {
     path: '/admin',
     component: AdminLayout,
@@ -47,17 +46,17 @@ const routes = [
       { path: 'reports', name: 'admin-reports', component: () => import('../views/admin/ReportsView.vue'), meta: { title: 'របាយការណ៍', roles: ['admin', 'librarian', 'library'] } },
       { path: 'reports/borrowing', name: 'admin-borrowing', component: () => import('../views/admin/LoanReport.vue'), meta: { title: 'Borrowing report' } },
       { path: 'reports/returns', name: 'admin-returns', component: () => import('../views/admin/LoanReport.vue'), meta: { title: 'Return report' } },
-      { path: 'reports/payments', name: 'admin-payments', component: placeholderPage, meta: { title: 'Payment report' } },
-      { path: 'reports/overdue', name: 'admin-overdue', component: placeholderPage, meta: { title: 'Overdue & fines report' } },
-      { path: 'audit-logs', name: 'admin-audit-logs', component: placeholderPage, meta: { title: 'Audit Log' } },
-      { path: 'login-history', name: 'admin-login-history', component: placeholderPage, meta: { title: 'Login History' } },
-      { path: 'settings', name: 'admin-settings', component: placeholderPage, meta: { title: 'System Settings' } },
-      { path: 'backup', name: 'admin-backup', component: placeholderPage, meta: { title: 'Backup / Restore' } },
-      { path: 'announcements', name: 'admin-announcements', component: placeholderPage, meta: { title: 'Announcements' } },
+      { path: 'reports/payments', name: 'admin-payments', component: () => import('../views/librarian/FinesView.vue'), props: { initial: 'paid' }, meta: { title: 'Payment report' } },
+      { path: 'reports/overdue', name: 'admin-overdue', component: () => import('../views/librarian/OverdueView.vue'), meta: { title: 'Overdue & fines report' } },
+      { path: 'audit-logs', name: 'admin-audit-logs', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'Audit Log' } },
+      { path: 'login-history', name: 'admin-login-history', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'Login History' } },
+      { path: 'settings', name: 'admin-settings', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'System Settings' } },
+      { path: 'backup', name: 'admin-backup', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'Backup / Restore' } },
+      { path: 'announcements', name: 'admin-announcements', component: () => import('../views/admin/AdminExtraView.vue'), meta: { title: 'Announcements' } },
     ],
   },
 
-  // LIBRARIAN PORTAL (Sidebar 8 ធាតុ)
+  // LIBRARIAN PORTAL
   {
     path: '/librarian',
     component: AdminLayout,
@@ -85,22 +84,22 @@ const routes = [
   {
     path: '/student/dashboard',
     name: 'student-dashboard',
-    component: placeholderPage,
+    component: () => import('../views/StudentPortalView.vue'),
     meta: { title: 'ផ្ទាំងនិស្សិត', requiresAuth: true, roles: ['student'] },
   },
 
   // Common Auth Routes
-  ...[
-    { path: '/dashboard', name: 'dashboard', title: 'ផ្ទាំងគ្រប់គ្រង' },
-    { path: '/reservations', name: 'reservations', title: 'ការកក់' },
-    { path: '/my-reports', name: 'my-reports', title: 'របាយការណ៍ខ្ញុំ' },
-    { path: '/my-books', name: 'my-books', title: 'សៀវភៅដែលបានខ្ចី' },
-    { path: '/account', name: 'account', title: 'គណនីរបស់ខ្ញុំ' },
-  ].map((p) => ({
-    path: p.path,
-    name: p.name,
+  {
+    path: '/dashboard',
+    name: 'dashboard',
     component: placeholderPage,
-    meta: { title: p.title, requiresAuth: true },
+    meta: { title: 'ផ្ទាំងគ្រប់គ្រង', requiresAuth: true },
+  },
+  ...['reservations', 'my-reports', 'my-books', 'account'].map((name) => ({
+    path: `/${name}`,
+    name,
+    component: () => import('../views/StudentPortalView.vue'),
+    meta: { title: name, requiresAuth: true, roles: ['student'] },
   })),
 
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundPage.vue'), meta: { title: '404' } },

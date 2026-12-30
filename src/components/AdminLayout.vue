@@ -28,13 +28,22 @@ const ICONS = {
   repeat: ['M17 1l4 4-4 4', 'M3 11V9a4 4 0 0 1 4-4h14', 'M7 23l-4-4 4-4', 'M21 13v2a4 4 0 0 1-4 4H3'],
   alert: ['M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4', 'M12 17h.01'],
   bars: ['M18 20V10', 'M12 20V4', 'M6 20v-6'],
-  monitor: ['M2 3h20v14H2z', 'M8 21h8', 'M12 17v4']
+  monitor: ['M2 3h20v14H2z', 'M8 21h8', 'M12 17v4'],
 }
 
 const Icon = (props) =>
   h(
     'svg',
-    { class: 'adm-ico', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+    {
+      class: 'adm-ico',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 2,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'aria-hidden': 'true',
+    },
     (ICONS[props.name] || []).map((d) => h('path', { d })),
   )
 Icon.props = ['name']
@@ -44,47 +53,72 @@ const navOpen = ref(false)
 
 const brandName = computed(() => (locale.value === 'km' ? 'សាកលវិទ្យាល័យ ចេនឡា' : 'Chenla University'))
 const displayName = computed(() => user.value?.full_name || user.value?.name || 'System Admin')
-const initials = computed(() => displayName.value.trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0]).join('').toUpperCase())
+const initials = computed(() =>
+  displayName.value
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => Array.from(w)[0])
+    .join('')
+    .toUpperCase(),
+)
 const roleLabel = computed(() => ({ admin: 'Admin', librarian: 'Librarian', library: 'Librarian' })[user.value?.role] || user.value?.role || '')
 
-// Portal តាម URL៖ /librarian/... ប្រើ menu បណ្ណារក្ស, ក្រៅពីនោះប្រើ menu Admin
 const isLibrarianPortal = computed(() => route.path.startsWith('/librarian'))
 const home = computed(() => (isLibrarianPortal.value ? '/librarian/dashboard' : '/admin/dashboard'))
 
-const reportGroup = (base) => ({ label: 'Reports & Documents', icon: 'chart', children: [
-  { to: `${base}/reports?code=r1`, icon: 'chart', label: 'Book inventory' },
-  { to: `${base}/reports?code=r2`, icon: 'chart', label: 'By category' },
-  { to: `${base}/reports?code=r3`, icon: 'chart', label: 'Low stock' },
-  { to: `${base}/reports/borrowing`, icon: 'chart', label: 'Borrowing' },
-  { to: `${base}/reports/returns`, icon: 'chart', label: 'Returns' },
-  { to: `${base}/reports/payments`, icon: 'chart', label: 'Payments' },
-  { to: `${base}/reports/overdue`, icon: 'chart', label: 'Overdue & fines' }
-] })
+const reportGroup = (base) => ({
+  label: 'Reports & Documents',
+  icon: 'chart',
+  children: [
+    { to: `${base}/reports?code=r1`, icon: 'chart', label: 'Book inventory' },
+    { to: `${base}/reports?code=r2`, icon: 'chart', label: 'By category' },
+    { to: `${base}/reports?code=r3`, icon: 'chart', label: 'Low stock' },
+    { to: `${base}/reports/borrowing`, icon: 'chart', label: 'Borrowing' },
+    { to: `${base}/reports/returns`, icon: 'chart', label: 'Returns' },
+    { to: `${base}/reports/payments`, icon: 'chart', label: 'Payments' },
+    { to: `${base}/reports/overdue`, icon: 'chart', label: 'Overdue & fines' },
+  ],
+})
 
-// MAIN MENU: ធាតុដែលមាន children គឺជា dropdown
 const adminMenu = [
   { to: '/admin/dashboard', icon: 'dashboard', label: 'Dashboard' },
-  { label: 'User Management', icon: 'users', children: [
-    { to: '/admin/users', icon: 'users', label: 'Users' },
-    { to: '/admin/permissions', icon: 'shield', label: 'Roles & Permissions' }
-  ] },
-  { label: 'Library', icon: 'book', children: [
-    { to: '/admin/books/management', icon: 'book', label: 'Books' },
-    { to: '/admin/services/management', icon: 'sliders', label: 'Services' }
-  ] },
+  {
+    label: 'User Management',
+    icon: 'users',
+    children: [
+      { to: '/admin/users', icon: 'users', label: 'Users' },
+      { to: '/admin/permissions', icon: 'shield', label: 'Roles & Permissions' },
+    ],
+  },
+  {
+    label: 'Library',
+    icon: 'book',
+    children: [
+      { to: '/admin/books/management', icon: 'book', label: 'Books' },
+      { to: '/admin/services/management', icon: 'sliders', label: 'Services' },
+    ],
+  },
   reportGroup('/admin'),
-  { label: 'Logs', icon: 'shield', children: [
-    { to: '/admin/audit-logs', icon: 'shield', label: 'Audit Log' },
-    { to: '/admin/login-history', icon: 'logout', label: 'Login History' }
-  ] },
-  { label: 'System', icon: 'sliders', children: [
-    { to: '/admin/settings', icon: 'sliders', label: 'System Settings' },
-    { to: '/admin/backup', icon: 'sliders', label: 'Backup / Restore' }
-  ] },
-  { to: '/admin/announcements', icon: 'globe', label: 'Announcements' }
+  {
+    label: 'Logs',
+    icon: 'shield',
+    children: [
+      { to: '/admin/audit-logs', icon: 'shield', label: 'Audit Log' },
+      { to: '/admin/login-history', icon: 'logout', label: 'Login History' },
+    ],
+  },
+  {
+    label: 'System',
+    icon: 'sliders',
+    children: [
+      { to: '/admin/settings', icon: 'sliders', label: 'System Settings' },
+      { to: '/admin/backup', icon: 'sliders', label: 'Backup / Restore' },
+    ],
+  },
+  { to: '/admin/announcements', icon: 'globe', label: 'Announcements' },
 ]
 
-// Librarian មិនឃើញ Users, Permissions, Logs, System (API /admin អនុញ្ញាតតែ Admin)
 const librarianMenu = [
   { to: '/librarian/dashboard', icon: 'dashboard', label: 'Dashboard' },
   { to: '/librarian/books', icon: 'book', label: 'Manage Books' },
@@ -94,8 +128,7 @@ const librarianMenu = [
   { to: '/librarian/fines', icon: 'alert', label: 'Overdue & Fines' },
   { to: '/librarian/reports', icon: 'bars', label: 'Reports' },
   { to: '/librarian/digital-books', icon: 'monitor', label: 'Digital Books' },
-  // មិនមានក្នុង Figma ប៉ុន្តែទុក ព្រោះជាមុខងារដែលកំពុងប្រើ
-  { to: '/librarian/services/management', icon: 'sliders', label: 'Services' }
+  { to: '/librarian/services/management', icon: 'sliders', label: 'Services' },
 ]
 
 const menu = computed(() => (isLibrarianPortal.value ? librarianMenu : adminMenu))
@@ -105,15 +138,29 @@ const groupActive = (g) => g.children.some((c) => route.path === pathOf(c.to))
 const linkActive = (to) => route.path === pathOf(to) && (!to.includes('?') || to.endsWith(`code=${route.query.code || 'r1'}`))
 
 const openGroup = ref('')
-watch(() => route.path, () => {
-  const active = menu.value.find((m) => m.children && groupActive(m))
-  if (active) openGroup.value = active.label
-}, { immediate: true })
+watch(
+  () => route.path,
+  () => {
+    const active = menu.value.find((m) => m.children && groupActive(m))
+    if (active) openGroup.value = active.label
+  },
+  { immediate: true },
+)
 
 // Header: ស្វែងរកទំព័រ, ការជូនដំណឹង, profile
 const query = ref('')
 const panel = ref('') // 'bell' | 'me' | ''
+const notices = ref([])
 const pages = computed(() => menu.value.flatMap((m) => m.children || [m]))
+
+watch(panel, async (v) => {
+  if (v !== 'bell') return
+  try {
+    notices.value = (await api.get('/notifications')).data
+  } catch {
+    notices.value = []
+  }
+})
 
 function goSearch() {
   const q = query.value.trim().toLowerCase()
@@ -123,7 +170,13 @@ function goSearch() {
     query.value = ''
   }
 }
-watch(() => route.fullPath, () => { panel.value = '' })
+
+watch(
+  () => route.fullPath,
+  () => {
+    panel.value = ''
+  },
+)
 
 /* ================= Methods ================= */
 function setLanguage(lang) {
@@ -152,7 +205,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
   <div class="adm" :class="{ 'is-nav-open': navOpen }">
     <div class="adm-scrim" aria-hidden="true" @click="navOpen = false"></div>
 
-    <!-- ===== Sidebar ===== -->
     <aside id="adm-sidebar" class="adm-side">
       <router-link :to="home" class="adm-brand" @click="navOpen = false">
         <span class="adm-brand__mark"><img :src="cluLogo" alt="CLU" width="40" height="40" /></span>
@@ -166,7 +218,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
         <p class="adm-nav__title">MAIN MENU</p>
 
         <template v-for="item in menu" :key="item.label">
-          <router-link v-if="!item.children" :to="item.to" class="adm-nav__link" :class="{ 'router-link-active': route.path.startsWith(`${item.to}/`) }" @click="navOpen = false">
+          <router-link
+            v-if="!item.children"
+            :to="item.to"
+            class="adm-nav__link"
+            :class="{ 'router-link-active': route.path.startsWith(`${item.to}/`) }"
+            @click="navOpen = false"
+          >
             <Icon :name="item.icon" />
             <span>{{ item.label }}</span>
           </router-link>
@@ -221,19 +279,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
       </div>
     </aside>
 
-    <!-- ===== Main Area ===== -->
     <div class="adm-main">
       <header class="adm-top">
-        <button
-          type="button"
-          class="adm-iconbtn adm-burger"
-          @click="navOpen = !navOpen"
-        >
+        <button type="button" class="adm-iconbtn adm-burger" @click="navOpen = !navOpen">
           <Icon name="menu" />
         </button>
 
         <div class="adm-top__title">
-          <!-- Dynamic Title ទាញពី Router Meta -->
           <h1>{{ $route.meta.title || 'Library Portal' }}</h1>
           <p>Chenla University / {{ $route.meta.title }}</p>
         </div>
@@ -248,7 +300,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
           <div class="hd-wrap">
             <button type="button" class="hd-btn" aria-label="Notifications" @click="panel = panel === 'bell' ? '' : 'bell'">🔔</button>
-            <div v-if="panel === 'bell'" class="hd-pop">No notifications yet.</div>
+            <div v-if="panel === 'bell'" class="hd-pop">
+              <p v-if="!notices.length">No notifications yet.</p>
+              <div v-for="n in notices" :key="n.id">
+                <strong>{{ n.title }}</strong>
+                <p>{{ n.body }}</p>
+              </div>
+            </div>
           </div>
 
           <div class="hd-wrap">
@@ -267,9 +325,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
         </div>
       </header>
 
-      <!-- ទីតាំងបង្ហាញផ្ទាំងកូនៗ (Dashboard, Books, Services...) -->
       <router-view />
-
     </div>
   </div>
 </template>

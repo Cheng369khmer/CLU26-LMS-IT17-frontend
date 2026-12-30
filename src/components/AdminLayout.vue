@@ -65,6 +65,7 @@ const usersGroupActive = computed(() =>
 )
 const usersOpen = ref(usersGroupActive.value)
 
+
 // បើកដោយស្វ័យប្រវត្តិ ពេលចូលទំព័រក្នុងក្រុម Users
 watch(
   () => route.path,
@@ -72,6 +73,43 @@ watch(
     if (usersGroupActive.value) usersOpen.value = true
   },
 )
+
+const menu = computed(() => (isLibrarianPortal.value ? librarianMenu : adminMenu))
+
+const pathOf = (to) => to.split('?')[0]
+const groupActive = (g) => g.children.some((c) => route.path === pathOf(c.to))
+const linkActive = (to) => route.path === pathOf(to) && (!to.includes('?') || to.endsWith(`code=${route.query.code || 'r1'}`))
+
+const openGroup = ref('')
+watch(() => route.path, () => {
+  const active = menu.value.find((m) => m.children && groupActive(m))
+  if (active) openGroup.value = active.label
+}, { immediate: true })
+
+// Header: ស្វែងរកទំព័រ, ការជូនដំណឹង, profile
+const query = ref('')
+const panel = ref('') // 'bell' | 'me' | ''
+const notices = ref([])
+watch(panel, async (v) => {
+  if (v !== 'bell') return
+  try {
+    notices.value = (await api.get('/notifications')).data
+  } catch {
+    notices.value = []
+  }
+})
+const pages = computed(() => menu.value.flatMap((m) => m.children || [m]))
+
+function goSearch() {
+  const q = query.value.trim().toLowerCase()
+  const hit = q && pages.value.find((p) => p.label.toLowerCase().includes(q))
+  if (hit) {
+    router.push(hit.to)
+    query.value = ''
+  }
+}
+watch(() => route.fullPath, () => { panel.value = '' })
+
 
 /* ================= Methods ================= */
 function setLanguage(lang) {
@@ -184,6 +222,33 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
         </div>
 
         <div class="adm-top__actions">
+<<<<<<< Updated upstream
+=======
+          <form class="hd-search" @submit.prevent="goSearch">
+            <input v-model="query" list="hd-pages" placeholder="Search pages..." aria-label="Search pages" />
+            <datalist id="hd-pages">
+              <option v-for="p in pages" :key="p.to" :value="p.label" />
+            </datalist>
+          </form>
+
+          <div class="hd-wrap">
+            <button type="button" class="hd-btn" aria-label="Notifications" @click="panel = panel === 'bell' ? '' : 'bell'">🔔</button>
+            <div v-if="panel === 'bell'" class="hd-pop">
+              <p v-if="!notices.length">No notifications yet.</p>
+              <div v-for="n in notices" :key="n.id"><strong>{{ n.title }}</strong><p>{{ n.body }}</p></div>
+            </div>
+          </div>
+
+          <div class="hd-wrap">
+            <button type="button" class="hd-btn hd-avatar" aria-label="Profile" @click="panel = panel === 'me' ? '' : 'me'">{{ initials }}</button>
+            <div v-if="panel === 'me'" class="hd-pop">
+              <strong>{{ displayName }}</strong>
+              <small>{{ roleLabel }}</small>
+              <button type="button" class="hd-btn" @click="signOut">Sign out</button>
+            </div>
+          </div>
+
+>>>>>>> Stashed changes
           <div class="adm-lang" role="group">
             <button type="button" :class="{ 'is-on': locale === 'en' }" @click="setLanguage('en')">EN</button>
             <button type="button" :class="{ 'is-on': locale === 'km' }" @click="setLanguage('km')">ខ្មែរ</button>

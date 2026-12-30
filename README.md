@@ -659,3 +659,62 @@ The system enforces strict Role-Based Access Control (RBAC) across three primary
 - [ ] ពិនិត្យថាទំព័រលម្អិតបង្ហាញ description
 - [ ] ពិនិត្យថាកាតសៀវភៅបង្ហាញឈ្មោះប្រភេទ (column ក្នុង database គឺ `name_en`)
 - [ ] ពិនិត្យទំព័រសៀវភៅឌីជីថល
+
+
+
+# CLU26-LMS-IT17 — Frontend
+
+ផ្នែកមុខនៃប្រព័ន្ធគ្រប់គ្រងបណ្ណាល័យ សាកលវិទ្យាល័យចេនឡា (Chenla University Library Management System)។
+
+- **Stack:** Vue 3, Vite, vue-router, vue-i18n (ខ្មែរ/English), Tailwind CSS v4 (ទំព័រ Books)
+- **Backend repo:** https://github.com/Cheng369khmer/CLU26-LMS-IT17-backend
+- **Figma:** https://www.figma.com/design/Cj31XVZoeOzR8lH8seb6Pe/CLU-26-LMS-Online
+- **Author:** MR. SOKHOM THANGCHENG · **Updated:** 30 Dec 2026
+
+## Setup
+
+```powershell
+npm install
+Copy-Item .env.example .env   # ធ្វើតែពេលមិនទាន់មាន .env
+npm run dev                   # http://localhost:5173
+```
+
+```dotenv
+VITE_API_URL=http://localhost:8000/api
+VITE_USE_MOCK=false
+```
+
+ត្រូវ run backend (`php artisan serve`) ក្នុងពេលតែមួយ។ ក្រោយកែ `.env` ត្រូវ restart `npm run dev`។ កុំ commit `.env`។
+
+Build: `npm run build`
+
+## មុខងារ
+
+| Portal | ទំព័រ |
+|---|---|
+| Admin | Dashboard, Users, Roles & Permissions, Books, Services, Reports, Payments, Overdue, Audit Log, Login History, Settings, Backup/Restore, Announcements |
+| Librarian | Dashboard, Books, Categories & Authors, Students, Circulation, Fines, Reports, Digital Books, Services |
+| Student | Dashboard, My Books, Reservations, My Reports, Account (មូលដ្ឋាន) |
+
+**Books:** Grid/List view, Add/Edit (ត្រូវជ្រើស Category ខ្លួនឯង, ISBN ១៣ ខ្ទង់, barcode)។
+
+## Folder សំខាន់ៗ
+
+```
+src/
+├── components/   # admin, books, reports, layouts
+├── views/        # admin, librarian, ទំព័រសាធារណៈ និងនិស្សិត
+├── services/     # api.js
+├── composables/  # useAuth ...
+├── i18n/         # km.json, en.json
+└── router/
+```
+
+## Git
+
+`feature/*` → Pull Request (review ១ នាក់) → `main`
+
+## TODO
+
+- [ ] រចនា Student Portal តាម Figma
+- [ ] សាក Manual Test ទំព័រថ្មីក្នុង browser

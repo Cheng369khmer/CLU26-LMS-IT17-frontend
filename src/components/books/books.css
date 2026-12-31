@@ -1,0 +1,8 @@
+/* Tailwind without preflight, so the other pages keep their styles. */
+@import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap');
+@import 'tailwindcss/theme.css';
+@import 'tailwindcss/utilities.css';
+
+.books-ui { font-family: 'Kantumruy Pro', 'Battambang', system-ui, sans-serif; line-height: 1.6; }
+.books-ui button, .books-ui input, .books-ui select { font: inherit; }
+.books-ui h3, .books-ui p { margin: 0; }

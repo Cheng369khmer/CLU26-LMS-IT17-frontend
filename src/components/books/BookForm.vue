@@ -14,6 +14,10 @@ const blank = () => ({
   published_year: '', pages: '', total_copies: 1, shelf_location: '', description: '', is_borrowable: true,
 })
 const form = reactive(blank())
+const kind = ref('physical')
+const digital = computed(() => kind.value === 'digital')
+const access = ref('members')
+const pdf = ref(null)
 if (props.book) {
   for (const k of Object.keys(form)) form[k] = props.book[k] ?? form[k]
 }
@@ -65,8 +69,36 @@ function pick(e) {
 }
 onBeforeUnmount(() => preview.value.startsWith('blob:') && URL.revokeObjectURL(preview.value))
 
+async function saveDigital(another) {
+  if (!form.title.trim()) return (error.value = t('Title is required.', 'ត្រូវបំពេញចំណងជើង។'))
+  if (!pdf.value) return (error.value = t('Choose a PDF file.', 'សូមជ្រើសរើស file PDF។'))
+  if (pdf.value.size > 50 * 1024 * 1024) return (error.value = t('PDF must be 50 MB or less.', 'PDF មិនត្រូវលើស 50 MB។'))
+  const fd = new FormData()
+  fd.append('title', form.title.trim())
+  fd.append('access_level', access.value)
+  fd.append('file', pdf.value)
+  if (file.value) fd.append('cover_image', file.value)
+
+  busy.value = true
+  try {
+    await api.post('/staff/digital-books', fd)
+    if (another) {
+      Object.assign(form, blank())
+      file.value = null
+      pdf.value = null
+      preview.value = ''
+    }
+    emit('saved', t('Digital book saved.', 'បានរក្សាទុកសៀវភៅឌីជីថល។'), another)
+  } catch (e) {
+    error.value = Object.values(e.errors || {})[0]?.[0] || e.message
+  } finally {
+    busy.value = false
+  }
+}
+
 async function save(another) {
   error.value = ''
+  if (digital.value) return saveDigital(another)
   if (!form.title.trim() || !form.author.trim()) return (error.value = t('Title and author are required.', 'ត្រូវបំពេញចំណងជើង និងអ្នកនិពន្ធ។'))
   if (!isbnOk.value) return (error.value = t('ISBN must be exactly 13 digits.', 'ISBN ត្រូវមាន ១៣ ខ្ទង់។'))
   if (!form.category_id) return (error.value = t('Please choose a category.', 'សូមជ្រើសរើសប្រភេទសៀវភៅ។'))
@@ -103,7 +135,26 @@ async function save(another) {
     <h2 class="full">{{ book ? t('Edit Book', 'កែសៀវភៅ') : t('Add Book', 'បន្ថែមសៀវភៅ') }}</h2>
     <p v-if="error" class="err full" role="alert">{{ error }}</p>
 
-    <section class="card info">
+    <label v-if="!book" class="card full">{{ t('Book Type', 'ប្រភេទសៀវភៅ') }} *
+      <select v-model="kind" @change="error = ''">
+        <option value="physical">{{ t('Physical Book', 'សៀវភៅក្រដាស') }}</option>
+        <option value="digital">{{ t('Digital Book (PDF)', 'សៀវភៅឌីជីថល (PDF)') }}</option>
+      </select></label>
+
+    <section v-if="digital" class="card info">
+      <h3 class="full">{{ t('Digital Book Information', 'ព័ត៌មានសៀវភៅឌីជីថល') }}</h3>
+      <label class="full">{{ t('Title', 'ចំណងជើង') }} *<input v-model="form.title" maxlength="255" placeholder="e.g. Clean Code" /></label>
+      <label class="full">{{ t('Who can read', 'អ្នកណាអាចអាន') }} *
+        <select v-model="access">
+          <option value="members">{{ t('Members (login required)', 'សមាជិក (ត្រូវ Login)') }}</option>
+          <option value="public">{{ t('Everyone', 'សាធារណៈ') }}</option>
+        </select></label>
+      <label class="full">{{ t('PDF file (max 50 MB)', 'File PDF (មិនលើស 50 MB)') }} *
+        <input type="file" accept=".pdf,application/pdf" @change="pdf = $event.target.files[0] || pdf" /></label>
+      <small v-if="pdf" class="full">✓ {{ pdf.name }}</small>
+    </section>
+
+    <section v-else class="card info">
       <h3 class="full">{{ t('Book Information', 'ព័ត៌មានសៀវភៅ') }}</h3>
       <label class="full">{{ t('Title', 'ចំណងជើង') }} *<input v-model="form.title" maxlength="255" placeholder="e.g. Clean Code" /></label>
       <label>{{ t('Author(s)', 'អ្នកនិពន្ធ') }} *<input v-model="form.author" maxlength="255" placeholder="Robert C. Martin" /></label>
@@ -131,7 +182,7 @@ async function save(another) {
         <label class="dark">{{ t('Upload Cover', 'ដាក់រូបក្រប') }}<input type="file" accept="image/jpeg,image/png" hidden @change="pick" /></label>
         <small>JPG / PNG · max 5 MB</small>
       </section>
-      <section class="card">
+      <section v-if="!digital" class="card">
         <h3>Barcode 13 *</h3>
         <svg v-show="bars.length" ref="barcode" viewBox="0 0 95 40" width="190" height="80" role="img" :aria-label="digits">
           <rect v-for="x in bars" :key="x" :x="x" y="0" width="1" height="40" fill="#000" />
@@ -140,7 +191,7 @@ async function save(another) {
         <small v-else>{{ isbnOk ? digits : t('Enter a 13-digit ISBN', 'បញ្ចូល ISBN ១៣ ខ្ទង់') }}</small>
         <button type="button" class="dark" :disabled="!bars.length" @click="printLabel">{{ t('Print Label', 'បោះពុម្ពស្លាក') }}</button>
       </section>
-      <label class="card switch"><span>{{ t('Available for borrowing', 'អនុញ្ញាតឱ្យខ្ចី') }}</span><input v-model="form.is_borrowable" type="checkbox" /></label>
+      <label v-if="!digital" class="card switch"><span>{{ t('Available for borrowing', 'អនុញ្ញាតឱ្យខ្ចី') }}</span><input v-model="form.is_borrowable" type="checkbox" /></label>
     </aside>
 
     <div class="actions full">

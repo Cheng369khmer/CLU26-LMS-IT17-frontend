@@ -23,6 +23,13 @@
         </button>
       </header>
 
+      <nav class="kind-tabs">
+        <button type="button" :class="{ on: kind === 'physical' }" @click="kind = 'physical'">Physical Books</button>
+        <button type="button" :class="{ on: kind === 'digital' }" @click="kind = 'digital'">Digital Books</button>
+      </nav>
+      <DigitalBooksView v-if="kind === 'digital' && !showModal" list-only />
+      <div v-show="kind === 'physical'">
+
       <div class="books-ui">
         <BooksToolbar v-model:search="searchQuery" v-model:category="selectedCategory" v-model:view="viewMode" :categories="categories" @search="fetchBooks(1)" />
 
@@ -58,6 +65,7 @@
       </section>
 
       </div>
+      </div>
 
       <BookForm
         v-if="showModal"
@@ -82,6 +90,7 @@ import BooksListView from '../../components/books/BooksListView.vue'
 import { stockStatus } from '../../components/books/types'
 import '../../components/books/books.css'
 import BookForm from '../../components/books/BookForm.vue'
+import DigitalBooksView from '../librarian/DigitalBooksView.vue'
 
 const { t, locale } = useI18n()
 
@@ -100,6 +109,7 @@ const pagination = reactive({ currentPage: 1, lastPage: 1 })
 const feedback = reactive({ type: '', text: '' })
 
 const showModal = ref(false)
+const kind = ref('physical')
 const editing = ref(null)
 
 async function fetchBooks(page = 1) {
@@ -183,3 +193,8 @@ async function confirmDelete(book) {
 
 onMounted(() => fetchBooks(1))
 </script>
+<style scoped>
+.kind-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.kind-tabs button { padding: 10px 20px; border: 1px solid #8b1538; border-radius: 999px; background: #fff; color: #8b1538; font: inherit; cursor: pointer; }
+.kind-tabs button.on { background: #8b1538; color: #fff; }
+</style>

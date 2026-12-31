@@ -41,10 +41,11 @@ const dueSoon = computed(() => current.value.filter(isDueSoon))
 const history = computed(() => loans.value.filter((l) => l.return_date))
 const tabs = computed(() => ({ current: current.value, overdue: overdue.value, returnedTab: history.value }))
 const rows = computed(() => {
-  return tab.value === 'my-reports' ? history.value : tabs.value[loanTab.value]
+  // History page lists every loan ever made
+  return tab.value === 'my-reports' ? loans.value : tabs.value[loanTab.value]
 })
 const byDue = computed(() => [...current.value].sort((a, b) => date(a.due_date).localeCompare(date(b.due_date))))
-const state = (l) => (l.return_date ? 'returned' : isOverdue(l) ? 'overdue' : isDueSoon(l) ? 'dueSoon' : 'onTime')
+const state = (l) => (l.return_date ? 'isReturned' : isOverdue(l) ? 'overdue' : isDueSoon(l) ? 'dueSoon' : 'onTime')
 const stats = computed(() => [
   ['onLoan', current.value.length, 'current'],
   ['dueSoon', dueSoon.value.length, 'within'],
@@ -147,6 +148,13 @@ watch(tab, load, { immediate: true })
       <p class="sp-muted">{{ $i18n.locale === 'km' ? 'ដើម្បីសង សូមយកសៀវភៅទៅបណ្ណាល័យ។ ថ្ងៃសងនឹងបង្ហាញ ក្រោយបណ្ណារក្សកត់ការសង។' : 'To return a book, take it to the library. The return date appears after staff record it.' }}</p>
       <p v-if="overdue.length" class="sp-alert">{{ t('studentPortal.paused') }}</p>
     </template>
+
+    <!-- Personal reading summary -->
+    <div v-if="tab === 'my-reports'" class="sp-summary">
+      <div><strong>{{ loans.length }}</strong>{{ t('studentPortal.totalBorrowed') }}</div>
+      <div><strong>{{ history.length }}</strong>{{ t('studentPortal.totalReturned') }}</div>
+      <div><strong>{{ current.length }}</strong>{{ t('studentPortal.onLoan') }}</div>
+    </div>
 
     <section v-if="['my-books', 'my-reports'].includes(tab)" class="sp-card sp-table">
       <table>

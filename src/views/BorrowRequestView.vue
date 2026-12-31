@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import api from '../services/api'
@@ -35,6 +35,14 @@ async function ok() {
   await run(() => api.post(url, needsReason ? { reason: reason.value.trim() } : body || {}))
 }
 const search = ref('')
+// Staff tabs: one list at a time
+const tab = ref('pending')
+const tabs = computed(() => [
+  ['pending', tx('Approvals', 'រង់ចាំអនុម័ត'), requests.value.length],
+  ['reservations', tx('Reservations', 'ការកក់'), reservations.value.length],
+  ['returns', tx('Returns', 'សំណើសង'), returns.value.length],
+  ['rights', tx('Borrowing rights', 'សិទ្ធិខ្ចី'), students.value.length],
+])
 const error = ref('')
 const busy = ref(false)
 
@@ -74,6 +82,12 @@ run(async () => {
   <main class="br">
     <p v-if="error" class="br-error" role="alert">{{ error }}</p>
 
+    <nav v-if="staff" class="br-tabs">
+      <button v-for="[key, label, count] in tabs" :key="key" type="button" :class="{ on: tab === key }" @click="tab = key">
+        {{ label }} <span>{{ count }}</span>
+      </button>
+    </nav>
+
     <section v-if="!staff" class="br-card">
       <form class="br-bar" @submit.prevent="run(find)">
         <input v-model="search" :placeholder="t('borrow.search')" />
@@ -88,7 +102,7 @@ run(async () => {
       </div>
     </section>
 
-    <section class="br-card">
+    <section v-if="!staff || tab === 'pending'" class="br-card">
       <h3>{{ t(staff ? 'borrow.pendingList' : 'borrow.mine') }}</h3>
       <p v-if="!requests.length">{{ t('borrow.empty') }}</p>
       <div v-for="r in requests" :key="r.id" class="br-row">
@@ -104,7 +118,7 @@ run(async () => {
         </span>
       </div>
     </section>
-    <section v-if="staff" class="br-card">
+    <section v-if="staff && tab === 'reservations'" class="br-card">
       <h3>{{ $i18n.locale === 'km' ? 'ការកក់កំពុងរង់ចាំ' : 'Waiting reservations' }}</h3>
       <p v-if="!reservations.length">{{ t('borrow.empty') }}</p>
       <div v-for="r in reservations" :key="r.id" class="br-row">
@@ -115,7 +129,7 @@ run(async () => {
         </span>
       </div>
     </section>
-    <section v-if="staff" class="br-card">
+    <section v-if="staff && tab === 'returns'" class="br-card">
       <h3>{{ tx('Return requests', 'សំណើសងសៀវភៅ') }}</h3>
       <p v-if="!returns.length">{{ t('borrow.empty') }}</p>
       <div v-for="r in returns" :key="r.id" class="br-row">
@@ -124,7 +138,7 @@ run(async () => {
       </div>
     </section>
 
-    <section v-if="staff" class="br-card">
+    <section v-if="staff && tab === 'rights'" class="br-card">
       <h3>{{ tx('Borrowing rights', 'សិទ្ធិខ្ចីសៀវភៅ') }}</h3>
       <div v-for="s in students" :key="s.id" class="br-row">
         <span><b>{{ s.name }}</b> · {{ tx('Fines', 'ពិន័យ') }} {{ s.owed.toLocaleString() }}៛

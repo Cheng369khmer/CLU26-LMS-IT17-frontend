@@ -1,4 +1,5 @@
 <script setup>
+import NotificationBell from './NotificationBell.vue'
 import { ref, computed, h, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -14,6 +15,14 @@ const { user } = auth
 
 /* ================= Icons ================= */
 const ICONS = {
+  // Report and request icons
+  inbox: ['M3 12h5l2 3h4l2-3h5', 'M5 5h14l2 7v7H3v-7z'],
+  box: ['M12 2l9 5v10l-9 5-9-5V7z', 'M3 7l9 5 9-5', 'M12 12v10'],
+  low: ['M3 7l6 6 4-4 8 8', 'M21 11v6h-6'],
+  out: ['M7 17L17 7', 'M8 7h9v9'],
+  back: ['M9 14L4 9l5-5', 'M4 9h11a5 5 0 0 1 0 10h-3'],
+  card: ['M3 5h18v14H3z', 'M3 10h18'],
+  clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
   dashboard: ['M3 3h7v9H3z', 'M14 3h7v5h-7z', 'M14 12h7v9h-7z', 'M3 16h7v5H3z'],
   book: ['M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z', 'M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'],
   sliders: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6'],
@@ -75,21 +84,18 @@ const reportGroup = (base) => ({
   label: 'layout.reportsDocs',
   icon: 'chart',
   children: [
-    { to: `${base}/reports?code=r1`, icon: 'chart', label: 'layout.bookInventory' },
-    { to: `${base}/reports?code=r2`, icon: 'chart', label: 'layout.byCategory' },
-    { to: `${base}/reports?code=r3`, icon: 'chart', label: 'layout.lowStock' },
-    { to: `${base}/reports/borrowing`, icon: 'chart', label: 'layout.borrowing' },
-    { to: `${base}/reports/returns`, icon: 'chart', label: 'layout.returns' },
-    { to: `${base}/reports/payments`, icon: 'chart', label: 'layout.payments' },
-    { to: `${base}/reports/overdue`, icon: 'chart', label: 'layout.overdueFines' },
+    { to: `${base}/reports?code=r1`, icon: 'box', label: 'layout.bookInventory' },
+    { to: `${base}/reports?code=r2`, icon: 'tag', label: 'layout.byCategory' },
+    { to: `${base}/reports?code=r3`, icon: 'low', label: 'layout.lowStock' },
+    { to: `${base}/reports/borrowing`, icon: 'out', label: 'layout.borrowing' },
+    { to: `${base}/reports/returns`, icon: 'back', label: 'layout.returns' },
+    { to: `${base}/reports/payments`, icon: 'card', label: 'layout.payments' },
+    { to: `${base}/reports/overdue`, icon: 'clock', label: 'layout.overdueFines' },
   ],
 })
 
 const adminMenu = [
   { to: '/admin/dashboard', icon: 'dashboard', label: 'layout.dashboard' },
-  { to: '/admin/borrow-requests', icon: 'repeat', label: 'borrow.title' },
-  { to: '/admin/circulation', icon: 'repeat', label: 'layout.circulation' },
-  { to: '/admin/fines', icon: 'alert', label: 'layout.fines' },
   {
     label: 'layout.userManagement',
     icon: 'users',
@@ -99,9 +105,13 @@ const adminMenu = [
     ],
   },
   {
-    label: 'layout.library',
+    // Desk work and catalog are grouped in one dropdown
+    label: 'layout.libraryMgmt',
     icon: 'book',
     children: [
+      { to: '/admin/borrow-requests', icon: 'inbox', label: 'borrow.title' },
+      { to: '/admin/circulation', icon: 'repeat', label: 'layout.circulation' },
+      { to: '/admin/fines', icon: 'alert', label: 'layout.fines' },
       { to: '/admin/books/management', icon: 'book', label: 'layout.books' },
       { to: '/admin/services/management', icon: 'sliders', label: 'layout.services' },
     ],
@@ -158,18 +168,13 @@ watch(
 // Header: ស្វែងរកទំព័រ, ការជូនដំណឹង, profile
 const query = ref('')
 const panel = ref('') // 'bell' | 'me' | ''
-const notices = ref([])
 const pages = computed(() => menu.value.flatMap((m) => m.children || [m]))
 
-watch(panel, async (v) => {
-  if (v !== 'bell') return
-  try {
-    notices.value = (await api.get('/notifications')).data
-  } catch {
-    notices.value = []
-  }
-})
 
+// Choosing a suggestion opens that page right away
+function pickPage() {
+  if (pages.value.some((p) => t(p.label) === query.value)) goSearch()
+}
 function goSearch() {
   const q = query.value.trim().toLowerCase()
   const hit = q && pages.value.find((p) => t(p.label).toLowerCase().includes(q))
@@ -306,22 +311,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
         <div class="adm-top__actions">
           <form class="hd-search" @submit.prevent="goSearch">
-            <input v-model="query" list="hd-pages" :placeholder="t('layout.searchPlaceholder')" :aria-label="t('layout.searchPages')" />
+            <input v-model="query" @input="pickPage" list="hd-pages" :placeholder="t('layout.searchPlaceholder')" :aria-label="t('layout.searchPages')" />
             <datalist id="hd-pages">
               <option v-for="p in pages" :key="p.to" :value="t(p.label)" />
             </datalist>
           </form>
 
-          <div class="hd-wrap">
-            <button type="button" class="hd-btn" :aria-label="t('layout.notifications')" @click="panel = panel === 'bell' ? '' : 'bell'">🔔</button>
-            <div v-if="panel === 'bell'" class="hd-pop">
-              <p v-if="!notices.length">{{ t('layout.noNotifications') }}</p>
-              <div v-for="n in notices" :key="n.id">
-                <strong>{{ n.title }}</strong>
-                <p>{{ n.body }}</p>
-              </div>
-            </div>
-          </div>
+          <NotificationBell />
 
           <div class="hd-wrap">
             <button type="button" class="hd-btn hd-avatar" :aria-label="t('layout.profile')" @click="panel = panel === 'me' ? '' : 'me'">{{ initials }}</button>

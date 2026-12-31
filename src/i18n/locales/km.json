@@ -549,7 +549,7 @@
     "library": "បណ្ណាល័យ",
     "books": "សៀវភៅ",
     "services": "សេវាកម្ម",
-    "reportsDocs": "របាយការណ៍ និងឯកសារ",
+    "reportsDocs": "របាយការណ៍",
     "bookInventory": "បញ្ជីសារពើភណ្ឌសៀវភៅ",
     "byCategory": "តាមប្រភេទ",
     "lowStock": "ស្តុកជិតអស់",
@@ -570,7 +570,8 @@
     "circulation": "ខ្ចី-សង",
     "fines": "ហួសកំណត់ និងពិន័យ",
     "reports": "របាយការណ៍",
-    "digitalBooks": "សៀវភៅឌីជីថល"
+    "digitalBooks": "សៀវភៅឌីជីថល",
+    "libraryMgmt": "ការគ្រប់គ្រងបណ្ណាល័យ"
   },
   "studentPortal": {
     "borrowRequest": "ស្នើសុំខ្ចី",
@@ -615,7 +616,10 @@
     "changed": "បានប្ដូរពាក្យសម្ងាត់។",
     "latest": "ថ្មីៗ",
     "dueList": "សៀវភៅត្រូវសង",
-    "available": "មានក្នុងបណ្ណាល័យ"
+    "available": "មានក្នុងបណ្ណាល័យ",
+    "totalBorrowed": "ខ្ចីសរុប",
+    "totalReturned": "បានសងរួច",
+    "isReturned": "បានសង"
   },
   "borrow": {
     "title": "សំណើខ្ចីសៀវភៅ",
@@ -632,5 +636,15 @@
     "approved": "បានអនុម័ត",
     "rejected": "បានបដិសេធ",
     "cancelled": "បានបោះបង់"
+  },
+  "notify": {
+    "due": "ជិតដល់ថ្ងៃសង",
+    "overdue": "ហួសថ្ងៃសង",
+    "approved": "សំណើបានអនុម័ត",
+    "rejected": "សំណើត្រូវបានបដិសេធ",
+    "borrow": "សំណើខ្ចី",
+    "reservation": "ការកក់",
+    "return": "សំណើសង",
+    "new": "មានការជូនដំណឹងថ្មី {count}"
   }
 }

@@ -37,6 +37,8 @@ function selectTab(key) {
   activeTab.value = key
   applyFilters()
 }
+
+const bookLink = (book) => (props.type === 'digital' ? `/digital-books/${book.id}` : `/home/books/${book.id}`)
 </script>
 
 <template>
@@ -196,15 +198,16 @@ function selectTab(key) {
           <slot v-else name="results" :items="items" :view="view">
             <div class="catalog-grid" :class="{ 'catalog-grid--list': view === 'list' }">
               <article v-for="(book, idx) in items" :key="book.id" class="catalog-card">
-                <router-link :to="`/home/books/${book.id}`" class="catalog-card__cover">
+                <router-link :to="bookLink(book)" class="catalog-card__cover">
                   <img v-if="book.cover_url" :src="book.cover_url" :alt="book.title" />
                   <div v-else class="catalog-card__art" :class="`catalog-card__art--${idx % 4}`">
                     <span class="catalog-card__art-badge">CLU LIBRARY</span>
                     <span class="catalog-card__art-title">{{ book.title }}</span>
-                    <span class="catalog-card__art-isbn">ISBN {{ book.isbn }}</span>
+                    <span v-if="type !== 'digital'" class="catalog-card__art-isbn">ISBN {{ book.isbn }}</span>
                   </div>
 
                   <span
+                    v-if="type !== 'digital'"
                     class="catalog-card__status"
                     :class="book.is_available ? 'is-available' : 'is-borrowed'"
                   >
@@ -222,10 +225,10 @@ function selectTab(key) {
                   </span>
 
                   <h3 class="catalog-card__title">
-                    <router-link :to="`/home/books/${book.id}`">{{ book.title }}</router-link>
+                    <router-link :to="bookLink(book)">{{ book.title }}</router-link>
                   </h3>
 
-                  <p class="catalog-card__author">
+                  <p v-if="type !== 'digital'" class="catalog-card__author">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                       <circle cx="12" cy="7" r="4" />
@@ -233,7 +236,7 @@ function selectTab(key) {
                     <span>{{ book.author }}</span>
                   </p>
 
-                  <div class="catalog-card__meta">
+                  <div v-if="type !== 'digital'" class="catalog-card__meta">
                     <span class="catalog-card__isbn">ISBN: {{ book.isbn }}</span>
                     <span v-if="book.shelf_location" class="catalog-card__shelf">
                       {{ book.shelf_location }}
@@ -241,8 +244,8 @@ function selectTab(key) {
                   </div>
 
                   <div class="catalog-card__foot">
-                    <router-link :to="`/home/books/${book.id}`" class="catalog-card__btn">
-                      <span>{{ t('catalog.details') }}</span>
+                    <router-link :to="bookLink(book)" class="catalog-card__btn">
+                      <span>{{ type === 'digital' ? (locale === 'km' ? 'អាន' : 'Read') : t('catalog.details') }}</span>
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 12h14" />
                         <path d="m12 5 7 7-7 7" />

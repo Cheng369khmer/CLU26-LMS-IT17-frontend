@@ -108,15 +108,15 @@
               v-else-if="userRole === 'student'"
               type="button"
               class="btn-primary"
-              :disabled="!isAvailable || reserving"
+              :disabled="reserving"
               @click="handleReserve"
             >
               {{
                 reserving
                   ? $t('bookDetail.reserving')
                   : isAvailable
-                    ? $t('bookDetail.reserveBook')
-                    : $t('bookDetail.outOfStock')
+                    ? ($i18n.locale === 'km' ? 'ស្នើសុំខ្ចី' : 'Request to borrow')
+                    : ($i18n.locale === 'km' ? 'កក់ទុក' : 'Reserve')
               }}
             </button>
 
@@ -145,7 +145,7 @@ import { useAutoRefresh } from '../composables/useAutoRefresh'
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { isLoggedIn, user } = useAuth()
 
 const userRole = computed(() => String(user.value?.role || '').toLowerCase())
@@ -212,17 +212,21 @@ function redirectToLogin() {
 }
 
 async function handleReserve() {
-  if (!book.value || !isAvailable.value) return
+  if (!book.value) return
+  // In stock: ask to borrow. Out of stock: join the reservation queue.
+  const borrow = isAvailable.value
   reserving.value = true
   actionFeedback.value = { type: '', text: '' }
 
   try {
-    const res = await api.post('/student/reservations', {
+    const res = await api.post(borrow ? '/student/borrow-requests' : '/student/reservations', {
       book_id: book.value.id,
     })
     actionFeedback.value = {
       type: 'success',
-      text: res.message || t('bookDetail.reserveSuccess'),
+      text: borrow
+        ? (locale.value === 'km' ? 'បានស្នើសុំខ្ចី។ សូមរង់ចាំបណ្ណារក្សអនុម័ត។' : 'Borrow request sent. Please wait for approval.')
+        : res.message || t('bookDetail.reserveSuccess'),
     }
     // ធ្វើឱ្យចំនួនស្តុកថ្មី៖ ស្ងាត់ មិនបង្ហាញ spinner ហើយបរាជ័យក៏មិនប៉ះពាល់លទ្ធផលកក់
     await fetchBookDetail({ silent: true }).catch(() => {})

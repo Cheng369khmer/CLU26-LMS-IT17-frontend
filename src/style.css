@@ -4251,3 +4251,112 @@ button.adm-nav__parent.is-group-active {
   .adm-side, .adm-top, .rp-noprint { display: none !important; }
   .adm { display: block; }
 }
+
+/* ================= STAFF / STUDENT SHARED (staff.css) ================= */
+.st { display: flex; flex-direction: column; gap: 16px; color: #15263f; }
+.st input, .st select, .st textarea { padding: 10px 14px; border: 1px solid #d5dbe5; border-radius: 6px; background: #fff; font: inherit; color: inherit; }
+.st button { padding: 8px 14px; border: 1px solid #d5dbe5; border-radius: 6px; background: #fff; color: #15263f; font: inherit; cursor: pointer; }
+.st button.main { background: #15263f; border-color: #15263f; color: #fff; }
+.st button.on { background: #8a1538; border-color: #8a1538; color: #fff; }
+.st button:disabled { opacity: 0.5; cursor: not-allowed; }
+.st .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.st .card { background: #fff; border: 1px solid #e4e8ee; border-radius: 8px; padding: 16px; overflow-x: auto; }
+.st table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.st th { background: #f5f7fa; text-align: left; padding: 10px 12px; font-size: 12px; color: #4a5568; }
+.st td { padding: 12px; border-bottom: 1px solid #e4e8ee; }
+.st .err { padding: 12px 16px; border-radius: 8px; background: #fee2e2; color: #b91c1c; }
+
+/* ================= STUDENT PORTAL (StudentPortalView.vue) ================= */
+.student-wrap { max-width: 1000px; margin: 0 auto; padding: 32px 16px; }
+
+/* ================= ADMIN HEADER (AdminLayout.vue) ================= */
+.adm-top__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hd-search input { padding: 8px 12px; border: 1px solid #e2e4ea; border-radius: 8px; background: #f5f6f9; font: inherit; width: 220px; }
+.hd-wrap { position: relative; }
+.hd-btn { min-width: 38px; height: 38px; padding: 0 10px; border: 1px solid #e2e4ea; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
+.hd-avatar { border-radius: 50%; background: #fde8ec; color: #8a1538; font-weight: 700; }
+.hd-pop { position: absolute; right: 0; top: 46px; z-index: 30; min-width: 200px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: #fff; color: #16243f; border: 1px solid #e2e4ea; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+@media (max-width: 700px) { .hd-search { display: none; } }
+
+/* ================= STUDENT PORTAL (StudentLayout.vue, StudentPortalView.vue) ================= */
+.sp { display: flex; min-height: 100vh; background: #f5f7fa; color: #15263f; }
+.sp button, .sp input { font: inherit; }
+.sp button { cursor: pointer; }
+.sp-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; width: 260px; flex-shrink: 0; display: flex; flex-direction: column; padding: 24px 16px; background: #8a1538; color: #fff; }
+.sp-brand, .sp-user { display: flex; align-items: center; gap: 10px; }
+.sp-brand img { background: #fff; border-radius: 10px; }
+.sp-brand span { display: flex; flex-direction: column; line-height: 1.3; }
+.sp-brand small, .sp-label { color: #f3d9e2; font-size: 12px; }
+.sp-label { margin: 20px 0 4px; font-weight: 600; }
+.sp-side nav { display: flex; flex-direction: column; gap: 4px; margin-bottom: auto; }
+.sp-side nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #fff; font-size: 14px; text-decoration: none; }
+.sp-side nav i { width: 20px; font-style: normal; text-align: center; }
+.sp-side nav a.router-link-active { background: #fbe4ee; color: #8a1538; font-weight: 600; }
+.sp-user { margin-top: 16px; padding: 12px; border-radius: 12px; background: #fff; color: #15263f; font-size: 14px; }
+.sp-user b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-user button { border: 0; background: none; color: #8a1538; font-size: 18px; }
+.sp-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #8a1538; color: #fff; font-weight: 700; }
+.sp-main { flex: 1; min-width: 0; }
+.sp-top { display: flex; justify-content: space-between; align-items: center; min-height: 72px; padding: 0 32px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+.sp-top h1 { margin: 0; font-size: 20px; }
+.sp-top small { color: #6b7280; }
+.sp-lang button, .sp-tabs button, .sp-btn { padding: 6px 12px; border: 1px solid #d5dbe5; border-radius: 8px; background: #fff; color: inherit; }
+.sp-lang button.on, .sp-tabs button.on { background: #8a1538; border-color: #8a1538; color: #fff; }
+.sp-content { display: flex; flex-direction: column; gap: 24px; padding: 32px; }
+.sp-card { background: #fff; border: 1px solid #e4e8ee; border-radius: 8px; padding: 24px; }
+.sp-card h2, .sp-card h3 { margin: 0 0 8px; }
+.sp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; }
+.sp-stats div { display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 12px; background: #8a1538; color: #fff; }
+.sp-stats strong { font-size: 32px; }
+.sp-table { padding: 0; overflow-x: auto; }
+.sp-table > p { padding: 0 16px; }
+.sp-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sp-table th { padding: 10px 16px; background: #f5f7fa; color: #4a5568; font-size: 11px; text-align: left; text-transform: uppercase; }
+.sp-table td { padding: 14px 16px; border-bottom: 1px solid #e4e8ee; }
+.sp-tag { padding: 4px 10px; border-radius: 99px; background: #e5e9f0; font-size: 12px; white-space: nowrap; }
+.sp-tag.late, .sp-alert { background: #fee2e2; color: #b91c1c; }
+.sp-alert { margin: 0; padding: 12px 16px; border-radius: 8px; }
+.sp-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.sp-form { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
+.sp-form input { padding: 10px 14px; border: 1px solid #d5dbe5; border-radius: 6px; }
+@media (max-width: 800px) {
+  .sp { flex-direction: column; }
+  .sp-side { position: static; width: 100%; height: auto; }
+  .sp-side nav { flex-direction: row; overflow-x: auto; white-space: nowrap; }
+  .sp-label { display: none; }
+  .sp-top, .sp-content { padding: 16px; }
+}
+
+/* ================= BORROW REQUESTS (BorrowRequestView.vue) ================= */
+.br { display: flex; flex-direction: column; gap: 16px; padding: 24px; color: #15263f; }
+.br-card { background: #fff; border: 1px solid #e4e8ee; border-radius: 8px; padding: 20px; }
+.br-bar { display: flex; align-items: center; gap: 8px; }
+.br-bar input { flex: 1; }
+.br input, .br button { padding: 8px 14px; border: 1px solid #d5dbe5; border-radius: 8px; background: #fff; font: inherit; color: inherit; }
+.br button { cursor: pointer; }
+.br button:disabled { opacity: 0.5; }
+.br-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #e4e8ee; }
+.br-error { padding: 12px 16px; border-radius: 8px; background: #fee2e2; color: #b91c1c; }
+
+.sp-muted { color: #64748b; }
+.sp-head { margin: 0; color: #15263f; }
+.sp-item { display: flex; flex-direction: column; padding: 12px 0; border-bottom: 1px solid #eef1f5; color: #15263f; text-decoration: none; }
+.sp-item:last-child { border-bottom: 0; }
+.sp-item small { color: #64748b; }
+a.sp-item:hover b { color: #8a1538; }
+.sp-side nav a { display: flex; align-items: center; gap: 12px; }
+.br-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+.br-book { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid #e4e8ee; border-radius: 8px; }
+.br-book small { color: #64748b; flex: 1; }
+.br .br-main { background: #8a1538; border-color: #8a1538; color: #fff; }
+.br-pill { padding: 3px 12px; border-radius: 99px; background: #e2e8f0; font-size: 13px; }
+.br-pill.pending { background: #fef3c7; color: #92400e; }
+.br-pill.approved { background: #dcfce7; color: #166534; }
+.br-pill.rejected { background: #fee2e2; color: #b91c1c; }
+
+.br-overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, .5); }
+.br-dialog { width: min(420px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.br textarea { padding: 10px; border: 1px solid #d5dbe5; border-radius: 8px; font: inherit; }
+.br input.br-check { flex: none; width: 18px; height: 18px; }
+.br-end { justify-content: flex-end; }

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuth } from '../stores/auth'
 import AdminLayout from '../components/AdminLayout.vue'
+import StudentLayout from '../components/StudentLayout.vue'
 
 const ROLE_DASHBOARDS = {
   admin: '/admin/dashboard',
@@ -42,8 +43,11 @@ const routes = [
       { path: 'books/management', name: 'books-management', component: () => import('../views/admin/BooksManagementView.vue'), meta: { title: 'គ្រប់គ្រងសៀវភៅ', roles: ['admin', 'librarian', 'library'] } },
       { path: 'services/management', name: 'admin-services-management', component: () => import('../views/admin/ServiceManagementView.vue'), meta: { title: 'គ្រប់គ្រងទំព័រសេវាកម្ម', roles: ['admin', 'librarian', 'library'] } },
       { path: 'users', name: 'admin-users', component: () => import('../views/admin/AdminUsersPage.vue'), meta: { title: 'គ្រប់គ្រងអ្នកប្រើប្រាស់' } },
-      { path: 'permissions', name: 'admin-permissions', component: () => import('../views/admin/AdminPermissionsPage.vue'), meta: { title: 'ម៉ាទ្រីសសិទ្ធិ' } },
+      { path: 'permissions', name: 'admin-permissions', component: () => import('../views/admin/AdminPermissionsPage.vue'), meta: { title: 'តួនាទី និងការអនុញ្ញាត' } },
       { path: 'reports', name: 'admin-reports', component: () => import('../views/admin/ReportsView.vue'), meta: { title: 'របាយការណ៍', roles: ['admin', 'librarian', 'library'] } },
+      { path: 'borrow-requests', name: 'admin-borrow-requests', component: () => import('../views/BorrowRequestView.vue'), meta: { title: 'Borrow Requests' } },
+      { path: 'circulation', name: 'admin-circulation', component: () => import('../views/librarian/CirculationView.vue'), meta: { title: 'Circulation' } },
+      { path: 'fines', name: 'admin-fines', component: () => import('../views/librarian/FinesView.vue'), meta: { title: 'Fines' } },
       { path: 'reports/borrowing', name: 'admin-borrowing', component: () => import('../views/admin/LoanReport.vue'), meta: { title: 'Borrowing report' } },
       { path: 'reports/returns', name: 'admin-returns', component: () => import('../views/admin/LoanReport.vue'), meta: { title: 'Return report' } },
       { path: 'reports/payments', name: 'admin-payments', component: () => import('../views/librarian/FinesView.vue'), props: { initial: 'paid' }, meta: { title: 'Payment report' } },
@@ -69,6 +73,7 @@ const routes = [
       { path: 'services/management', name: 'librarian-services', component: () => import('../views/admin/ServiceManagementView.vue'), meta: { title: 'គ្រប់គ្រងទំព័រសេវាកម្ម' } },
       { path: 'taxonomies', name: 'librarian-taxonomies', component: () => import('../views/librarian/TaxonomiesView.vue'), meta: { title: 'ប្រភេទ និងអ្នកនិពន្ធ' } },
       { path: 'students', name: 'librarian-students', component: () => import('../views/librarian/StudentsView.vue'), meta: { title: 'និស្សិត' } },
+      { path: 'borrow-requests', name: 'librarian-borrow-requests', component: () => import('../views/BorrowRequestView.vue'), meta: { title: 'Borrow Requests' } },
       { path: 'circulation', name: 'librarian-circulation', component: () => import('../views/librarian/CirculationView.vue'), meta: { title: 'Circulation' } },
       { path: 'fines', name: 'librarian-fines', component: () => import('../views/librarian/FinesView.vue'), meta: { title: 'ហួសកំណត់ និងពិន័យ' } },
       { path: 'reports', name: 'librarian-reports', component: () => import('../views/admin/ReportsView.vue'), meta: { title: 'របាយការណ៍' } },
@@ -80,12 +85,17 @@ const routes = [
     ],
   },
 
-  // STUDENT
+  // STUDENT PORTAL
   {
-    path: '/student/dashboard',
-    name: 'student-dashboard',
-    component: () => import('../views/StudentPortalView.vue'),
-    meta: { title: 'ផ្ទាំងនិស្សិត', requiresAuth: true, roles: ['student'] },
+    path: '/',
+    component: StudentLayout,
+    meta: { requiresAuth: true, hideChrome: true, roles: ['student'] },
+    children: ['student/dashboard', 'my-books', 'reservations', 'my-reports', 'account'].map((path) => ({
+      path,
+      name: path === 'student/dashboard' ? 'student-dashboard' : path,
+      component: () => import('../views/StudentPortalView.vue'),
+      meta: { title: 'Student Portal' },
+    })).concat({ path: 'borrow-request', name: 'borrow-request', component: () => import('../views/BorrowRequestView.vue'), meta: { title: 'Borrow Request' } }),
   },
 
   // Common Auth Routes
@@ -95,13 +105,6 @@ const routes = [
     component: placeholderPage,
     meta: { title: 'ផ្ទាំងគ្រប់គ្រង', requiresAuth: true },
   },
-  ...['reservations', 'my-reports', 'my-books', 'account'].map((name) => ({
-    path: `/${name}`,
-    name,
-    component: () => import('../views/StudentPortalView.vue'),
-    meta: { title: name, requiresAuth: true, roles: ['student'] },
-  })),
-
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundPage.vue'), meta: { title: '404' } },
 ]
 

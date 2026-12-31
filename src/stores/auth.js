@@ -1,57 +1,78 @@
-import { reactive, computed } from 'vue'
-import * as api from '../services/api'
+import { ref, computed } from 'vue'
+import { login as apiLogin, register as apiRegister, logout as apiLogout } from '../services/api'
 
-const TOKEN_KEY = 'clu_token'
-const USER_KEY = 'clu_user'
+const TOKEN_KEY = 'auth_token'
+const USER_KEY = 'auth_user'
 
-function readStored() {
-  for (const store of [localStorage, sessionStorage]) {
-    try {
-      const user = store.getItem(USER_KEY)
-      if (user) return { user: JSON.parse(user), token: store.getItem(TOKEN_KEY) }
-    } catch { /* storage blocked or corrupt */ }
-  }
-  return { user: null, token: null }
-}
-
-function clearStored() {
-  for (const store of [localStorage, sessionStorage]) {
-    try { store.removeItem(USER_KEY); store.removeItem(TOKEN_KEY) } catch { /* ignore */ }
-  }
-}
-
-// One shared state for the whole app
-const state = reactive(readStored())
-
-const user = computed(() => state.user)
-const isLoggedIn = computed(() => !!state.user)
-const isAdmin = computed(() => state.user?.role === 'admin')
-const initials = computed(() => {
-  const words = (state.user?.name || '').trim().split(/\s+/).filter(Boolean)
-  return words.slice(0, 2).map((w) => Array.from(w)[0].toUpperCase()).join('') || '?'
-})
-
-async function login(email, password, remember = false) {
-  const { token, user: u } = await api.login({ email, password })
-  clearStored()
-  const store = remember ? localStorage : sessionStorage
+function loadStoredUser() {
   try {
-    store.setItem(USER_KEY, JSON.stringify(u))
-    store.setItem(TOKEN_KEY, token)
-  } catch { /* storage blocked: still logged in for this page view */ }
-  state.user = u
-  state.token = token
-  return u
+    return JSON.parse(localStorage.getItem(USER_KEY) || 'null')
+  } catch {
+    return null
+  }
 }
 
-async function logout() {
-  const token = state.token
-  state.user = null
-  state.token = null
-  clearStored()
-  await api.logout(token)
-}
+// Shared Reactive State ប្រើរួមគ្នាគ្រប់ទំព័រ និង router/index.js
+const token = ref(localStorage.getItem(TOKEN_KEY) || '')
+const user = ref(loadStoredUser())
 
 export function useAuth() {
-  return { user, isLoggedIn, isAdmin, initials, login, logout, register: api.register }
+  const isLoggedIn = computed(() => Boolean(token.value && user.value))
+  const isAdmin = computed(() => user.value?.role === 'admin')
+  const isLibrarian = computed(() => ['librarian', 'library'].includes(user.value?.role))
+  const isStudent = computed(() => user.value?.role === 'student')
+
+  /**
+   * ចូលប្រើប្រាស់ប្រព័ន្ធ (គាំទ្រទាំង login(email, password) និង login({ email, password }))
+   */
+  async function login(emailOrPayload, passwordArg) {
+    const credentials =
+      typeof emailOrPayload === 'object'
+        ? emailOrPayload
+        : { email: emailOrPayload, password: passwordArg }
+
+    const res = await apiLogin(credentials)
+
+    token.value = res.token
+    user.value = res.user
+
+    localStorage.setItem(TOKEN_KEY, res.token)
+    localStorage.setItem(USER_KEY, JSON.stringify(res.user))
+
+    return res.user
+  }
+
+  /**
+   * ចុះឈ្មោះគណនីនិស្សិតថ្មី
+   */
+  async function register(payload) {
+    return await apiRegister(payload)
+  }
+
+  /**
+   * ចាកចេញពីប្រព័ន្ធ និងសម្អាត State ទាំងអស់
+   */
+  async function logout() {
+    const currentToken = token.value
+    token.value = ''
+    user.value = null
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
+
+    if (currentToken) {
+      await apiLogout(currentToken)
+    }
+  }
+
+  return {
+    token,
+    user,
+    isLoggedIn,
+    isAdmin,
+    isLibrarian,
+    isStudent,
+    login,
+    register,
+    logout,
+  }
 }

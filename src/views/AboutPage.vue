@@ -1,6 +1,6 @@
 <template>
   <section class="page">
-    <h1>About</h1>
-    <p>អំពីបណ្ណាល័យសាកលវិទ្យាល័យ ចេនឡា</p>
+    <h1>{{ $t('about.title') }}</h1>
+    <p>{{ $t('about.desc') }}</p>
   </section>
 </template>

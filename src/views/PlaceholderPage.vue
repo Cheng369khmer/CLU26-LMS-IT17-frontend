@@ -6,6 +6,6 @@ const route = useRoute()
 <template>
   <section class="page">
     <h1>{{ route.meta.title }}</h1>
-    <p>ទំព័រនេះកំពុងអភិវឌ្ឍ។</p>
+    <p>{{ $t('placeholder.developing') }}</p>
   </section>
 </template>

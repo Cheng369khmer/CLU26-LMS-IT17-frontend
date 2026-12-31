@@ -1,14 +1,35 @@
+/* =============================================================================
+   Chenla University Library — Global Styles (src/style.css)
+   -----------------------------------------------------------------------------
+   Table of Contents:
+   0. Base, Tokens, Shared Buttons & Containers
+   1. Navbar                (Navbar.vue)
+   2. Service Page          (ServicePage.vue)
+   3. Categories Page       (CategoriesPage.vue)
+   4. Home Page             (HomePage.vue)
+   5. Books Catalog Pages   (BooksCatalog.vue, BooksFilterPanel.vue)
+   6. Book Detail Page      (BookDetailPage.vue)
+   7. Books Management      (BooksManagementView.vue)
+   8. Admin Dashboard       (AdminDashboardView.vue)
+   ============================================================================= */
+
+/* ================= 0. BASE, TOKENS & SHARED UTILITIES ================= */
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after {
+  box-sizing: border-box;
+}
 
 html {
   scroll-behavior: smooth;
-  scrollbar-width: none;      /* Firefox */
-  -ms-overflow-style: none;   /* old Edge */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+
 html::-webkit-scrollbar,
-body::-webkit-scrollbar { display: none; } /* Chrome, Edge, Safari */
+body::-webkit-scrollbar {
+  display: none;
+}
 
 html,
 body {
@@ -28,13 +49,25 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body { display: block; min-width: 320px; background: #fff; }
+body {
+  display: block;
+  min-width: 320px;
+  background: #ffffff;
+}
 
-#app { width: 100%; max-width: none; margin: 0; padding: 0; text-align: left; }
+#app {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
 
-img { max-width: 100%; }
+img {
+  max-width: 100%;
+}
 
-/* ---------- shared page container (used by src/views/*) ---------- */
+/* Shared page container (About, Contact, etc.) */
 .page {
   width: 100%;
   max-width: 1440px;
@@ -46,6 +79,70 @@ img { max-width: 100%; }
 .page p { margin: 0 0 16px; }
 .page__back { color: #8a1538; font-weight: 600; text-decoration: none; }
 .page__back:hover { text-decoration: underline; }
+
+/* Shared Action Buttons & State Boxes (BookDetail, BooksManagement, Admin) */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 42px;
+  padding: 0 1.25rem;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-primary {
+  background: #8a1538;
+  border: 1.5px solid #8a1538;
+  color: #ffffff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #730f2e;
+  border-color: #730f2e;
+}
+.btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  color: #15263f;
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: #8a1538;
+  color: #8a1538;
+  background: #fdf8f9;
+}
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.state-box {
+  background: #ffffff;
+  border: 1px solid #e4e8ee;
+  border-radius: 16px;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: #5b6b82;
+}
+.state-box h2,
+.state-box h3 {
+  margin: 0 0 0.5rem;
+  color: #15263f;
+}
+.state-box p {
+  margin: 0 0 1.25rem;
+}
 
 @media (max-width: 640px) {
   .page { padding: 32px 20px; }

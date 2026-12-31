@@ -549,7 +549,7 @@
     "library": "Library",
     "books": "Books",
     "services": "Services",
-    "reportsDocs": "Reports & Documents",
+    "reportsDocs": "Reports",
     "bookInventory": "Book inventory",
     "byCategory": "By category",
     "lowStock": "Low stock",
@@ -570,7 +570,8 @@
     "circulation": "Circulation",
     "fines": "Overdue & Fines",
     "reports": "Reports",
-    "digitalBooks": "Digital Books"
+    "digitalBooks": "Digital Books",
+    "libraryMgmt": "Library Management"
   },
   "studentPortal": {
     "borrowRequest": "Borrow Request",
@@ -615,7 +616,10 @@
     "changed": "Password changed.",
     "latest": "Latest",
     "dueList": "Books to return",
-    "available": "Available"
+    "available": "Available",
+    "totalBorrowed": "Total borrowed",
+    "totalReturned": "Returned",
+    "isReturned": "Returned"
   },
   "borrow": {
     "title": "Borrow Requests",
@@ -632,5 +636,15 @@
     "approved": "Approved",
     "rejected": "Rejected",
     "cancelled": "Cancelled"
+  },
+  "notify": {
+    "due": "Due soon",
+    "overdue": "Overdue",
+    "approved": "Request approved",
+    "rejected": "Request rejected",
+    "borrow": "Borrow request",
+    "reservation": "Reservation",
+    "return": "Return request",
+    "new": "{count} new notifications"
   }
 }

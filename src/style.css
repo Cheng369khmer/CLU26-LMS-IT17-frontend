@@ -4282,24 +4282,7 @@ button.adm-nav__parent.is-group-active {
 .sp { display: flex; min-height: 100vh; background: #f5f7fa; color: #15263f; }
 .sp button, .sp input { font: inherit; }
 .sp button { cursor: pointer; }
-.sp-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; width: 260px; flex-shrink: 0; display: flex; flex-direction: column; padding: 24px 16px; background: #8a1538; color: #fff; }
-.sp-brand, .sp-user { display: flex; align-items: center; gap: 10px; }
-.sp-brand img { background: #fff; border-radius: 10px; }
-.sp-brand span { display: flex; flex-direction: column; line-height: 1.3; }
-.sp-brand small, .sp-label { color: #f3d9e2; font-size: 12px; }
-.sp-label { margin: 20px 0 4px; font-weight: 600; }
-.sp-side nav { display: flex; flex-direction: column; gap: 4px; margin-bottom: auto; }
-.sp-side nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #fff; font-size: 14px; text-decoration: none; }
-.sp-side nav i { width: 20px; font-style: normal; text-align: center; }
-.sp-side nav a.router-link-active { background: #fbe4ee; color: #8a1538; font-weight: 600; }
-.sp-user { margin-top: 16px; padding: 12px; border-radius: 12px; background: #fff; color: #15263f; font-size: 14px; }
-.sp-user b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-user button { border: 0; background: none; color: #8a1538; font-size: 18px; }
 .sp-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #8a1538; color: #fff; font-weight: 700; }
-.sp-main { flex: 1; min-width: 0; }
-.sp-top { display: flex; justify-content: space-between; align-items: center; min-height: 72px; padding: 0 32px; background: #fff; border-bottom: 1px solid #e5e7eb; }
-.sp-top h1 { margin: 0; font-size: 20px; }
-.sp-top small { color: #6b7280; }
 .sp-lang button, .sp-tabs button, .sp-btn { padding: 6px 12px; border: 1px solid #d5dbe5; border-radius: 8px; background: #fff; color: inherit; }
 .sp-lang button.on, .sp-tabs button.on { background: #8a1538; border-color: #8a1538; color: #fff; }
 .sp-content { display: flex; flex-direction: column; gap: 24px; padding: 32px; }
@@ -4345,7 +4328,6 @@ button.adm-nav__parent.is-group-active {
 .sp-item:last-child { border-bottom: 0; }
 .sp-item small { color: #64748b; }
 a.sp-item:hover b { color: #8a1538; }
-.sp-side nav a { display: flex; align-items: center; gap: 12px; }
 .br-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
 .br-book { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid #e4e8ee; border-radius: 8px; }
 .br-book small { color: #64748b; flex: 1; }
@@ -4360,3 +4342,29 @@ a.sp-item:hover b { color: #8a1538; }
 .br textarea { padding: 10px; border: 1px solid #d5dbe5; border-radius: 8px; font: inherit; }
 .br input.br-check { flex: none; width: 18px; height: 18px; }
 .br-end { justify-content: flex-end; }
+
+/* ================= STAFF REQUEST TABS (BorrowRequestView.vue) ================= */
+.br-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid #e4e8ee; }
+.br .br-tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; white-space: nowrap; }
+.br .br-tabs button.on { border-bottom-color: #8a1538; color: #8a1538; font-weight: 700; }
+.br-tabs span { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: #e5e9f0; font-size: 12px; }
+
+/* ================= STUDENT PROFILE CARD AND HISTORY ================= */
+.sp-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.sp-summary div { display: flex; flex-direction: column; padding: 16px; background: #fff; border: 1px solid #e4e8ee; border-left: 4px solid #8a1538; border-radius: 8px; }
+.sp-summary strong { font-size: 28px; }
+@media (max-width: 600px) { .sp-profile summary b { display: none; } }
+
+/* ================= STUDENT CONTENT, ADMIN LOOK (StudentLayout.vue) ================= */
+.sp-content button, .br button { cursor: pointer; }
+.sp-content input { font: inherit; }
+.sp-stats div { border-radius: 8px; min-height: 160px; justify-content: space-between; }
+.sp-stats b { font-weight: 500; font-size: 16px; }
+
+/* ================= NOTIFICATION BELL (NotificationBell.vue) ================= */
+.nb-badge { margin-left: 2px; padding: 0 6px; border-radius: 99px; background: #b91c1c; color: #fff; font-size: 11px; }
+.nb-list { width: min(340px, 90vw); max-height: 60vh; overflow-y: auto; }
+.nb-list a { padding: 8px; border-radius: 6px; color: inherit; text-decoration: none; font-size: 14px; }
+.nb-list a:hover { background: #fbe4ee; }
+.nb-list a.urgent { border-left: 3px solid #b91c1c; }
+.nb-toast { position: fixed; right: 16px; bottom: 16px; z-index: 100; display: flex; gap: 8px; padding: 12px; background: #fff; border: 1px solid #8a1538; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
